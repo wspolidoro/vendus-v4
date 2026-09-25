@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/tools/list-leads.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z } from "npm:zod@^4.4.3";
 
 // src/lib/mcp/supabase.ts
@@ -92,7 +92,7 @@ var list_leads_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-lead.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z2 } from "npm:zod@^4.4.3";
 var get_lead_default = defineTool2({
   name: "get_lead",
@@ -122,7 +122,7 @@ var get_lead_default = defineTool2({
 });
 
 // src/lib/mcp/tools/create-lead.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z3 } from "npm:zod@^4.4.3";
 var create_lead_default = defineTool3({
   name: "create_lead",
@@ -171,7 +171,7 @@ var create_lead_default = defineTool3({
 });
 
 // src/lib/mcp/tools/create-task.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z4 } from "npm:zod@^4.4.3";
 var create_task_default = defineTool4({
   name: "create_task",
@@ -210,7 +210,7 @@ var create_task_default = defineTool4({
 });
 
 // src/lib/mcp/tools/list-conversations.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z5 } from "npm:zod@^4.4.3";
 var list_conversations_default = defineTool5({
   name: "list_conversations",
@@ -242,7 +242,7 @@ var list_conversations_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "syvhrtaksjcvhrzhbltt";
+var projectRef = "ovemimkyjbfgjrgyysex";
 var mcp_default = defineMcp({
   name: "remix-oficial-vendus-v5",
   title: "Remix Oficial Vendus v5",
@@ -256,5 +256,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.1/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.3/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
