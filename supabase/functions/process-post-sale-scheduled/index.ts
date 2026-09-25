@@ -2,6 +2,7 @@
 // Dispara mensagem inline / agente IA / e-mail por template para runs vencidas.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { authorizePlatformWorker, loadWorkerControl, workerCanRunFor } from '../_shared/worker-control.ts';
+import { sendManagedEmail } from '../_shared/managed-email-send.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -191,16 +192,17 @@ Deno.serve(async (req) => {
               localErrors.push(`evolution-send: ${se?.message || (sd as any)?.error} (lead=${lead.id}, phone=${phone})`);
             }
           } else if (action.message_channel === 'email' && lead.email) {
-            await supabase.rpc('enqueue_email', {
-              queue_name: 'transactional_email',
-              payload: {
+            try {
+              await sendManagedEmail({
                 to: lead.email,
                 subject: `Sobre ${run.event_data?.product_name ?? 'sua compra'}`,
                 html: `<p>${message.replace(/\n/g, '<br/>')}</p>`,
-                organization_id: run.organization_id,
-                lead_id: lead.id,
-              },
-            });
+                label: 'post-sale-message',
+                client: supabase as any,
+              });
+            } catch (e) {
+              localErrors.push(`email: ${(e as Error).message} (lead=${lead.id})`);
+            }
           }
         }
 
@@ -238,17 +240,17 @@ Deno.serve(async (req) => {
             .eq('id', action.email_template_id)
             .maybeSingle();
           if (tpl) {
-            await supabase.rpc('enqueue_email', {
-              queue_name: 'transactional_email',
-              payload: {
+            try {
+              await sendManagedEmail({
                 to: lead.email,
                 subject: replaceVars(tpl.subject || '', vars),
                 html: replaceVars(tpl.html_content || '', vars),
-                organization_id: run.organization_id,
-                template_id: action.email_template_id,
-                lead_id: lead.id,
-              },
-            });
+                label: 'post-sale-template',
+                client: supabase as any,
+              });
+            } catch (e) {
+              localErrors.push(`email: ${(e as Error).message} (lead=${lead.id})`);
+            }
           }
         }
         return localErrors;

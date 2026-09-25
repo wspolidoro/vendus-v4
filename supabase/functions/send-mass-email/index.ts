@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendManagedEmail } from "../_shared/managed-email-send.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -106,26 +107,16 @@ serve(async (req: Request): Promise<Response> => {
               email: recipient.email,
             });
 
-            const resp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${supabaseServiceKey}`,
-                apikey: supabaseServiceKey,
-              },
-              body: JSON.stringify({
-                templateName: "platform-generic",
-                recipientEmail: recipient.email,
-                idempotencyKey: `campaign-${campaignId}-${recipient.id}`,
-                templateData: {
-                  __subject: personalizedSubject,
-                  __html: personalizedContent,
-                  __preview: personalizedSubject,
-                },
-              }),
+            const res = await sendManagedEmail({
+              to: recipient.email,
+              subject: personalizedSubject,
+              html: personalizedContent,
+              label: "mass-email",
+              idempotencyKey: `campaign-${campaignId}-${recipient.id}`,
+              client: supabase,
             });
 
-            if (resp.ok) {
+            if (res.sent) {
               sentCount++;
               await supabase
                 .from("mass_email_recipients")
@@ -133,10 +124,9 @@ serve(async (req: Request): Promise<Response> => {
                 .eq("id", recipient.id);
             } else {
               failedCount++;
-              const txt = await resp.text();
               await supabase
                 .from("mass_email_recipients")
-                .update({ status: "failed", error_message: txt.slice(0, 500) })
+                .update({ status: "failed", error_message: "recipient_suppressed" })
                 .eq("id", recipient.id);
             }
           } catch (error) {

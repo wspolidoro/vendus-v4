@@ -3,6 +3,8 @@
 //
 // Used by all payment platform webhooks (Doppus, Hotmart, Cakto, Kiwify, ...).
 
+import { sendManagedEmail } from './managed-email-send.ts';
+
 interface PostSaleContext {
   organizationId: string;
   productId: string | null;
@@ -246,15 +248,12 @@ export async function runPostSaleActions(
           throw new Error(sendErr?.message || sendData?.error || 'evolution-send failed');
         }
       } else if (action.message_channel === 'email' && lead.email) {
-        await supabase.rpc('enqueue_email', {
-          queue_name: 'transactional_email',
-          payload: {
-            to: lead.email,
-            subject: `Sobre ${ctx.eventData?.product_name ?? 'sua compra'}`,
-            html: `<p>${message.replace(/\n/g, '<br/>')}</p>`,
-            organization_id: ctx.organizationId,
-            lead_id: lead.id,
-          },
+        await sendManagedEmail({
+          to: lead.email,
+          subject: `Sobre ${ctx.eventData?.product_name ?? 'sua compra'}`,
+          html: `<p>${message.replace(/\n/g, '<br/>')}</p>`,
+          label: 'post-sale-message',
+          client: supabase,
         });
       }
       results.push({ action: 'send_inline_message', success: true });
@@ -327,17 +326,12 @@ export async function runPostSaleActions(
         const subject = replaceVars(tpl.subject || '', vars);
         const html = replaceVars(tpl.html_content || '', vars);
 
-        // Enqueue via existing email queue
-        await supabase.rpc('enqueue_email', {
-          queue_name: 'transactional_email',
-          payload: {
-            to: lead.email,
-            subject,
-            html,
-            organization_id: ctx.organizationId,
-            template_id: action.email_template_id,
-            lead_id: lead.id,
-          },
+        await sendManagedEmail({
+          to: lead.email,
+          subject,
+          html,
+          label: 'post-sale-template',
+          client: supabase,
         });
         results.push({ action: 'send_email', success: true });
       }

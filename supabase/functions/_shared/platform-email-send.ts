@@ -1,14 +1,15 @@
 // supabase/functions/_shared/platform-email-send.ts
-// Helper para enviar emails da plataforma usando Lovable Emails (transactional queue).
+// Helper para enviar emails da plataforma usando Lovable Emails (envio direto gerenciado).
 // Carrega o template do banco (`platform_email_templates`), substitui variáveis {{var}}
-// e enfileira via send-transactional-email com o template "platform-generic".
+// e envia pelo helper gerenciado.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   loadActivePlatformEmailTemplate,
   renderPlatformEmailHtml,
   renderPlatformEmailSubject,
 } from "./platform-email-templates.ts";
+import { sendManagedEmail } from "./managed-email-send.ts";
 
 interface SendPlatformEmailArgs {
   slug: string;
@@ -18,9 +19,7 @@ interface SendPlatformEmailArgs {
 }
 
 export async function sendPlatformEmail(args: SendPlatformEmailArgs): Promise<{ ok: boolean; error?: string }> {
-  const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-  const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   let tpl;
   try {
@@ -38,32 +37,19 @@ export async function sendPlatformEmail(args: SendPlatformEmailArgs): Promise<{ 
   const subject = renderPlatformEmailSubject(tpl.subject, vars);
   const html = renderPlatformEmailHtml(tpl.html_content, vars);
 
-  const idempotencyKey = args.idempotencyKey ?? `${args.slug}-${args.to}-${Date.now()}`;
-
-  const resp = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      apikey: SERVICE_KEY,
-    },
-    body: JSON.stringify({
-      templateName: "platform-generic",
-      recipientEmail: args.to,
-      idempotencyKey,
-      templateData: {
-        __subject: subject,
-        __html: html,
-        __preview: subject,
-      },
-    }),
-  });
-
-  if (!resp.ok) {
-    const txt = await resp.text();
-    console.error("Failed to enqueue platform email", { slug: args.slug, status: resp.status, txt });
-    return { ok: false, error: `Falha ao enfileirar email (${resp.status})` };
+  try {
+    const res = await sendManagedEmail({
+      to: args.to,
+      subject,
+      html,
+      label: args.slug,
+      idempotencyKey: args.idempotencyKey ?? `${args.slug}-${args.to}-${Date.now()}`,
+      client: supabase,
+    });
+    if (!res.sent) return { ok: false, error: "Destinatário bloqueado para envio" };
+    return { ok: true };
+  } catch (error) {
+    console.error("Failed to send platform email", { slug: args.slug, error: (error as Error).message });
+    return { ok: false, error: `Falha ao enviar email: ${(error as Error).message}` };
   }
-
-  return { ok: true };
 }

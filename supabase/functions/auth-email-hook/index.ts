@@ -1,6 +1,6 @@
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
-import { parseEmailWebhookPayload } from 'npm:@lovable.dev/email-js'
+import { EmailAPIError, parseEmailWebhookPayload, sendLovableEmail } from 'npm:@lovable.dev/email-js@0.1.0'
 import { WebhookError, verifyWebhookRequest } from 'npm:@lovable.dev/webhooks-js'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { SignupEmail } from '../_shared/email-templates/signup.tsx'
@@ -406,53 +406,62 @@ async function handleWebhook(req: Request): Promise<Response> {
     })
   }
 
-  const messageId = crypto.randomUUID()
-
-  // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-  await supabase.from('email_send_log').insert({
-    message_id: messageId,
-    template_name: logTemplateName,
-    recipient_email: payload.data.email,
-    status: 'pending',
-  })
-
-  const { error: enqueueError } = await supabase.rpc('enqueue_email', {
-    queue_name: 'auth_emails',
-    payload: {
-      run_id,
-      message_id: messageId,
-      to: payload.data.email,
-      from: sender.from,
-      sender_domain: sender.senderDomain,
-
-      subject,
-      html,
-      text,
-      purpose: 'transactional',
-      label: logTemplateName,
-      queued_at: new Date().toISOString(),
-    },
-  })
-
-  if (enqueueError) {
-    console.error('Failed to enqueue auth email', { error: enqueueError, run_id, emailType })
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: logTemplateName,
-      recipient_email: payload.data.email,
-      status: 'failed',
-      error_message: 'Failed to enqueue email',
-    })
-    return new Response(JSON.stringify({ error: 'Failed to enqueue email' }), {
+  const apiKey = Deno.env.get('LOVABLE_API_KEY')
+  if (!apiKey) {
+    return new Response(JSON.stringify({ error: 'LOVABLE_API_KEY not configured' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
 
-  console.log('Auth email enqueued', { emailType, templateSlug: logTemplateName, run_id })
+  try {
+    const res = await sendLovableEmail(
+      {
+        run_id,
+        to: payload.data.email,
+        from: sender.from,
+        sender_domain: sender.senderDomain,
+        subject,
+        html,
+        text,
+        purpose: 'transactional',
+        label: logTemplateName,
+      },
+      { apiKey, sendUrl: Deno.env.get('LOVABLE_SEND_URL') },
+    )
+    const { error: logErr } = await supabase.from('email_send_log').insert({
+      message_id: res.message_id ?? null,
+      template_name: logTemplateName,
+      recipient_email: payload.data.email,
+      status: 'sent',
+    })
+    if (logErr) console.error('email_send_log insert failed', { code: logErr.code, message: logErr.message })
+  } catch (err) {
+    const suppressed = err instanceof EmailAPIError && err.code === 'recipient_suppressed'
+    const { error: logErr } = await supabase.from('email_send_log').insert({
+      template_name: logTemplateName,
+      recipient_email: payload.data.email,
+      status: suppressed ? 'suppressed' : 'failed',
+      error_message: suppressed ? null : (err as Error).message?.slice(0, 500),
+    })
+    if (logErr) console.error('email_send_log insert failed', { code: logErr.code, message: logErr.message })
+    if (suppressed) {
+      return new Response(JSON.stringify({ success: true, sent: false, reason: 'recipient_suppressed' }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    console.error('Failed to send auth email', { run_id, emailType, error: (err as Error).message })
+    return new Response(JSON.stringify({ error: 'Failed to send email' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  console.log('Auth email sent', { emailType, templateSlug: logTemplateName, run_id })
 
   return new Response(
-    JSON.stringify({ success: true, queued: true }),
+    JSON.stringify({ success: true, sent: true }),
     { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
   )
 }
