@@ -1,0 +1,6 @@
+- [x] Redesenhar Pipeline desktop com métricas, filtros, Kanban/Lista/Tabela e cards operacionais
+- [x] Unificar experiência mobile e permissões
+- [x] Preservar estado ao abrir Inbox e retornar
+- [x] Avançar para primeiro contato somente após envio humano confirmado
+- [x] Validar tipos, build, fluxos e visual responsivo
+- [ ] Ordenar a Inbox pela última mensagem e adicionar filtro completo de não lidas

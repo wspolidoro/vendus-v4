@@ -1,0 +1,36 @@
+{
+  "version": "20260824.1",
+  "sourceMigration": "supabase/migrations/20260824095442_restore_mark_password_changed_acl.sql",
+  "runtimeAssertions": {
+    "brandingViewSecurityInvoker": true,
+    "brandingViewDirectAnonSelect": false,
+    "realtimePolicies": [
+      "vendus_conversation_realtime_read",
+      "vendus_conversation_realtime_write"
+    ],
+    "anonymousFunctionExecInContract": 0,
+    "membershipSelfMutableColumns": [
+      "is_default"
+    ],
+    "authenticatedMiaHelpers": [
+      "organization_has_mia(uuid)",
+      "wc_ctx_is_admin()",
+      "wc_ctx_is_super()",
+      "wc_ctx_org()",
+      "wc_ctx_perm(text)",
+      "wc_ctx_sectors()"
+    ],
+    "authenticatedConversationTransferFunctions": [
+      "transfer_conversation_to_user(uuid,uuid,text,uuid)"
+    ],
+    "authenticatedFirstAccessFunctions": [
+      "mark_password_changed()"
+    ]
+  },
+  "edgeFunctions": {
+    "public-branding": {
+      "verifyJwt": true,
+      "verifyJwtDefaultWhenConfigOmitted": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": "20260814.1",
+  "migration": "20260814223000_remix_runtime_parity_certification.sql",
+  "repairRpc": "reconcile_remix_database_contract",
+  "reportRpc": "platform_health_report",
+  "bootstrapRpc": "ensure_platform_bootstrap",
+  "securityBaseline": {
+    "version": "20260824.1",
+    "manifest": "security-baseline.json",
+    "sourceMigration": "20260824095442_restore_mark_password_changed_acl.sql"
+  },
+  "expected": {
+    "schemaFingerprints": 10,
+    "securityFingerprints": 3,
+    "functionAclObjects": 58,
+    "relationAclObjects": 11,
+    "realtimeTables": 7,
+    "authTriggers": 2,
+    "cronJobs": 8,
+    "storageBuckets": 17,
+    "vaultSecrets": 1
+  }
+}
