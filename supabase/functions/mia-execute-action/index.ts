@@ -2,6 +2,7 @@
 // Valida ownership e status antes de tocar nas tabelas reais.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendManagedEmail } from "../_shared/managed-email-send.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
