@@ -386,19 +386,11 @@ async function runActionExecution(
       const subject = payload.subject ?? "Mensagem";
       const html = payload.body_html ?? "";
       if (!to || !html) throw new Error("Faltam dados de envio do e-mail.");
-      const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-transactional-email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
-        body: JSON.stringify({
-        templateName: "platform-generic",
-        recipientEmail: to,
-        idempotencyKey: `mia-${actionId}`,
-        templateData: { __subject: subject, __html: html, __preview: subject },
-        }),
+      const sendRes = await sendManagedEmail({
+        to, subject, html, label: "mia-email", idempotencyKey: `mia-${actionId}`, client: admin,
       });
-      const respBody = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(`E-mail falhou: ${JSON.stringify(respBody).slice(0, 200)}`);
-      result = { response: respBody };
+      if (!sendRes.sent) throw new Error("E-mail falhou: destinatário bloqueado para envio");
+      result = { response: sendRes };
       await admin.from("mia_communications").insert({
         organization_id: orgId, requested_by: userId, action_id: actionId,
         channel: "email", recipient_type: payload.recipient_type ?? null, recipient_id: payload.recipient_id ?? null,
