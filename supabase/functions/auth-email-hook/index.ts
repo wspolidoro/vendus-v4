@@ -48,8 +48,8 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 
 // Fallbacks apenas para preview/sample. O envio real resolve o remetente em
 // runtime via getEmailSender() (platform_email_settings -> env -> fallback).
-const SITE_NAME = "vendus"
-const ROOT_DOMAIN = "vendus.com.br"
+const SITE_NAME = "aromabern"
+const ROOT_DOMAIN = "aromabern.com"
 
 
 // Sample data for preview mode ONLY (not used in actual email sending).

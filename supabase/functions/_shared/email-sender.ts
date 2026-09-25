@@ -27,9 +27,9 @@ export interface EmailSender {
   configured: boolean
 }
 
-const FALLBACK_SITE_NAME = 'vendus'
-const FALLBACK_SENDER_DOMAIN = 'notify.vendus.com.br'
-const FALLBACK_FROM_DOMAIN = 'vendus.com.br'
+const FALLBACK_SITE_NAME = 'aromabern'
+const FALLBACK_SENDER_DOMAIN = 'notify.aromabern.com'
+const FALLBACK_FROM_DOMAIN = 'aromabern.com'
 
 function normalizeDomain(value?: string | null): string | null {
   if (!value) return null
