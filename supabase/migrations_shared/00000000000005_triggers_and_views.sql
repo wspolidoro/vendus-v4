@@ -88,8 +88,67 @@ CREATE TRIGGER update_webhooks_updated_at BEFORE UPDATE ON public.webhooks FOR E
 
 -- VIEWS
 CREATE OR REPLACE VIEW public.platform_branding_public AS
+SELECT
+  id,
+  platform_name,
+  logo_url,
+  logo_dark_url,
+  favicon_url,
+  primary_color,
+  accent_color,
+  font_family,
+  font_url,
+  default_theme,
+  default_language,
+  base_font_size,
+  border_radius,
+  footer_text,
+  terms_url,
+  privacy_url,
+  support_email,
+  NULL::text AS public_app_url,
+  login_headline,
+  login_subheadline,
+  login_stats_enabled,
+  login_bg_image_url,
+  login_bg_layout,
+  login_logo_position,
+  hide_widget_branding,
+  widget_accent_color,
+  browser_title,
+  meta_description,
+  og_image_url,
+  twitter_handle,
+  powered_by_text,
+  gradient_style,
+  gradient_custom,
+  created_at,
+  updated_at
+FROM public.platform_settings;
 
 CREATE OR REPLACE VIEW public.public_booking_profiles AS
+SELECT
+  id,
+  full_name,
+  avatar_url,
+  booking_slug,
+  booking_bio
+FROM public.profiles
+WHERE booking_slug IS NOT NULL;
 
 CREATE OR REPLACE VIEW public.v_agent_quality_30d AS
+SELECT
+  organization_id,
+  agent_id,
+  COUNT(*)::bigint AS evaluations,
+  ROUND(AVG(score_overall), 2) AS avg_overall,
+  ROUND(AVG(score_clarity), 2) AS avg_clarity,
+  ROUND(AVG(score_tone), 2) AS avg_tone,
+  ROUND(AVG(score_objectivity), 2) AS avg_objectivity,
+  ROUND(AVG(score_accuracy), 2) AS avg_accuracy,
+  ROUND(AVG(score_conversion_potential), 2) AS avg_conversion_potential
+FROM public.ai_quality_evaluations
+WHERE created_at >= (now() - interval '30 days')
+GROUP BY organization_id, agent_id;
+
 

@@ -29,6 +29,10 @@ tests/
 *service-account*.json
 *credentials*.json
 
+# Supabase CLI temp files
+supabase/.temp/
+.temp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

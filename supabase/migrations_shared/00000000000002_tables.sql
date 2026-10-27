@@ -1222,7 +1222,7 @@ CREATE TABLE public.leads (
   sdr_id uuid,
   closer_id uuid,
   sector_id uuid,
-  phone_normalized text DEFAULT normalize_phone_br(phone),
+  phone_normalized text,
   PRIMARY KEY (id)
 );
 CREATE TABLE public.mass_email_campaigns (
