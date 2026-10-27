@@ -1,0 +1,1 @@
+const s=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}),r=new Intl.NumberFormat("pt-BR"),o=t=>s.format(Number(t||0)),m=t=>r.format(Math.round(Number(t||0))),n=t=>t==null||!isFinite(t)?"—":`${Number(t).toFixed(2)}%`,a=t=>t==null||!isFinite(t)||Number(t)===0?"—":`${Number(t).toFixed(2)}×`,c=(t,e)=>e>0?t/e:null;export{o as a,a as b,n as c,m as f,c as s};
