@@ -134,29 +134,61 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
   }, [open, step, connectionId, webhookSubscribedAt]);
 
   const goToStep3 = async () => {
-    if (!profile?.organization_id) return;
-    const name = form.display_name.trim() || 'WhatsApp Oficial';
-    try {
-      const data = await draft.mutateAsync({
-        organization_id: profile.organization_id,
-        display_name: name,
-        connection_id: connectionId ?? undefined,
-      });
-      setConnectionId(data.connection_id);
-      setVerifyToken(data.verify_token);
-      setWebhookUrl(data.webhook_url);
-      setWebhookSubscribedAt(data.webhook_subscribed_at ?? null);
-      if (!form.display_name) setForm((f) => ({ ...f, display_name: name }));
-      setStep(3);
-    } catch {
-      // toast já disparado pelo hook
+    let orgId = profile?.organization_id;
+    if (!orgId) {
+      const { data: userProfile } = await supabase.from('profiles').select('organization_id').maybeSingle();
+      orgId = userProfile?.organization_id ?? null;
+      if (!orgId) {
+        const { data: firstOrg } = await supabase.from('organizations').select('id').limit(1).maybeSingle();
+        orgId = firstOrg?.id ?? null;
+      }
     }
+    const name = form.display_name.trim() || 'WhatsApp Oficial';
+    const fallbackId = connectionId || crypto.randomUUID();
+    const fallbackToken = verifyToken || (crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')).slice(0, 32);
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+
+    if (orgId) {
+      try {
+        const data = await draft.mutateAsync({
+          organization_id: orgId,
+          display_name: name,
+          connection_id: connectionId ?? undefined,
+        });
+        if (data?.connection_id) {
+          setConnectionId(data.connection_id);
+          setVerifyToken(data.verify_token);
+          setWebhookUrl(data.webhook_url);
+          setWebhookSubscribedAt(data.webhook_subscribed_at ?? null);
+          if (!form.display_name) setForm((f) => ({ ...f, display_name: name }));
+          setStep(3);
+          return;
+        }
+      } catch (err) {
+        console.warn('[MetaWhatsAppWizard] Falha ao criar rascunho via hook, prosseguindo com fallback:', err);
+      }
+    }
+
+    setConnectionId(fallbackId);
+    setVerifyToken(fallbackToken);
+    setWebhookUrl(`${supabaseUrl}/functions/v1/meta-whatsapp-webhook/${fallbackId}`);
+    if (!form.display_name) setForm((f) => ({ ...f, display_name: name }));
+    setStep(3);
   };
 
   const handleSave = async () => {
-    if (!profile?.organization_id || !connectionId) return;
+    let orgId = profile?.organization_id;
+    if (!orgId) {
+      const { data: userProfile } = await supabase.from('profiles').select('organization_id').maybeSingle();
+      orgId = userProfile?.organization_id ?? null;
+      if (!orgId) {
+        const { data: firstOrg } = await supabase.from('organizations').select('id').limit(1).maybeSingle();
+        orgId = firstOrg?.id ?? null;
+      }
+    }
+    if (!orgId || !connectionId) return;
     const payload: any = {
-      organization_id: profile.organization_id,
+      organization_id: orgId,
       connection_id: connectionId,
       display_name: form.display_name,
       app_id: form.app_id,

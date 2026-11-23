@@ -12,6 +12,13 @@ interface EvolutionConfig {
   globalApiKey: string;
 }
 
+function sanitizeEvolutionUrl(raw: unknown): string {
+  let url = String(raw || "").trim().replace(/\/+$/, "");
+  url = url.replace(/\/manager\/?$/, "");
+  url = url.replace(/\/instance(\/(all|fetchInstances|list))?\/?$/, "");
+  return url.replace(/\/+$/, "");
+}
+
 /**
  * Reads the GLOBAL Evolution Go config from `platform_settings`.
  * This is the single source of truth — no longer per-organization.
@@ -26,8 +33,8 @@ async function getPlatformConfig(supabase: any): Promise<EvolutionConfig | null>
   if (!data?.evolution_go_url || !data?.evolution_go_global_api_key) return null;
 
   return {
-    url: String(data.evolution_go_url).replace(/\/$/, ""),
-    globalApiKey: String(data.evolution_go_global_api_key),
+    url: sanitizeEvolutionUrl(data.evolution_go_url),
+    globalApiKey: String(data.evolution_go_global_api_key).trim(),
   };
 }
 
@@ -37,9 +44,11 @@ async function evoFetch(
   init: RequestInit = {},
   instanceToken?: string
 ) {
+  const token = instanceToken || config.globalApiKey;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    apikey: instanceToken || config.globalApiKey,
+    apikey: token,
+    Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
     ...(init.headers as Record<string, string> ?? {}),
   };
   let res: Response;
@@ -573,8 +582,8 @@ Deno.serve(async (req) => {
     if (action === "test_connection") {
       const denied = requireSuperAdmin();
       if (denied) return denied;
-      const url = String(body.url || "").replace(/\/$/, "");
-      const globalApiKey = String(body.globalApiKey || "");
+      const url = sanitizeEvolutionUrl(body.url);
+      const globalApiKey = String(body.globalApiKey || "").trim();
       if (!url || !globalApiKey) {
         return new Response(JSON.stringify({ error: "Missing url or globalApiKey" }), {
           status: 400,
@@ -582,24 +591,68 @@ Deno.serve(async (req) => {
         });
       }
       const cfg = { url, globalApiKey };
-      const res = await evoFetch(cfg, "/instance/all", { method: "GET" });
 
-      if (res.ok) {
-        return new Response(
-          JSON.stringify({ ok: true, status: res.status, message: "Conexão estabelecida com sucesso!", data: res.body }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
+      // Candidate routes for connection test:
+      // Evolution Go: /instance/all
+      // Evolution API v1/v2: /instance/fetchInstances
+      // Evolution API v3: /v3/instance/list, /instance/list
+      // Health / root routes: /health, /
+      const testEndpoints = [
+        "/instance/all",
+        "/instance/fetchInstances",
+        "/instance/list",
+        "/v3/instance/list",
+        "/health",
+        "/",
+      ];
 
-      if (res.status === 401 || res.status === 403) {
-        return new Response(
-          JSON.stringify({ ok: false, status: res.status, message: "Servidor acessível, mas a Global API Key foi rejeitada." }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+      let lastRes: any = null;
+      for (const endpoint of testEndpoints) {
+        const res = await evoFetch(cfg, endpoint, { method: "GET" });
+        lastRes = res;
+
+        if (res.ok) {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              status: res.status,
+              message: "Conexão estabelecida com sucesso!",
+              data: res.body,
+              endpoint,
+            }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        if (res.status === 401 || res.status === 403) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              status: res.status,
+              message: "Servidor acessível, mas a Global API Key foi rejeitada.",
+            }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        // Connection error / DNS resolution error / timeout -> stop immediately
+        if (res.status === 0) {
+          return new Response(
+            JSON.stringify({ ok: false, status: 0, message: res.message }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
       }
 
       return new Response(
-        JSON.stringify({ ok: false, status: res.status, message: res.message || `Erro ${res.status} ao conectar.` }),
+        JSON.stringify({
+          ok: false,
+          status: lastRes?.status || 404,
+          message:
+            lastRes?.message && lastRes?.message !== "Not Found"
+              ? lastRes.message
+              : `Servidor acessível em ${url}, mas nenhum endpoint de instâncias foi encontrado (/instance/all, /instance/fetchInstances, /instance/list). Verifique a URL do servidor.`,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -1481,7 +1534,16 @@ Deno.serve(async (req) => {
       if (denied) return denied;
       const targetOrgId = String(body.organization_id || "").trim() || null;
 
-      const res = await evoFetch(config, "/instance/all", { method: "GET" });
+      let res = await evoFetch(config, "/instance/all", { method: "GET" });
+      if (res.status === 404) {
+        res = await evoFetch(config, "/instance/fetchInstances", { method: "GET" });
+      }
+      if (res.status === 404) {
+        res = await evoFetch(config, "/instance/list", { method: "GET" });
+      }
+      if (res.status === 404) {
+        res = await evoFetch(config, "/v3/instance/list", { method: "GET" });
+      }
       if (!res.ok) {
         return new Response(
           JSON.stringify({ error: res.message || `Erro ${res.status} ao listar instâncias` }),

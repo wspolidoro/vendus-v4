@@ -5,7 +5,7 @@
 // Somente super_admin.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { encryptSecret } from '../_shared/meta-crypto.ts';
 
 function json(body: unknown, status = 200) {

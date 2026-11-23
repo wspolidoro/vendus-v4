@@ -101,7 +101,7 @@ export function useEvolutionInstances() {
   return useQuery({
     queryKey: ['evolution-instances', profile?.organization_id],
     queryFn: async (): Promise<EvolutionInstance[]> => {
-      const selectFields: string = 'id, organization_id, name, display_name:metadata->>display_name, phone_number, status, qr_code, qr_code_updated_at, webhook_subscribed, is_default, last_connected_at, created_at, updated_at, created_by_super_admin, cooldown_until, consecutive_failures, last_failure_at, last_failure_reason';
+      const selectFields: string = 'id, organization_id, name, display_name:metadata->>display_name, phone_number, status, qr_code, qr_code_updated_at, webhook_subscribed, is_default, last_connected_at, created_at, updated_at, created_by_super_admin, cooldown_until:metadata->>cooldown_until, consecutive_failures:metadata->>consecutive_failures, last_failure_at:metadata->>last_failure_at, last_failure_reason:metadata->>last_failure_reason';
       const { data, error } = await supabase
         .from('evolution_instances')
         .select(selectFields)
@@ -137,7 +137,7 @@ export function useAllEvolutionInstancesAdmin() {
   return useQuery({
     queryKey: ['evolution-instances-all'],
     queryFn: async (): Promise<EvolutionInstanceWithOrg[]> => {
-      const selectFields: string = 'id, organization_id, name, display_name:metadata->>display_name, phone_number, status, webhook_subscribed, is_default, last_connected_at, created_at, updated_at, created_by_super_admin, cooldown_until, consecutive_failures, last_failure_at, last_failure_reason, organization:organizations(id, name)';
+      const selectFields: string = 'id, organization_id, name, display_name:metadata->>display_name, phone_number, status, webhook_subscribed, is_default, last_connected_at, created_at, updated_at, created_by_super_admin, cooldown_until:metadata->>cooldown_until, consecutive_failures:metadata->>consecutive_failures, last_failure_at:metadata->>last_failure_at, last_failure_reason:metadata->>last_failure_reason, organization:organizations(id, name)';
       const { data, error } = await supabase
         .from('evolution_instances')
         .select(selectFields)
@@ -148,10 +148,23 @@ export function useAllEvolutionInstancesAdmin() {
   });
 }
 
+import { FunctionsHttpError } from '@supabase/supabase-js';
+
 function useProxyAction() {
   return async (body: Record<string, any>) => {
     const { data, error } = await supabase.functions.invoke('evolution-proxy', { body });
-    if (error) throw error;
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        try {
+          const errBody = await error.context.json();
+          const msg = errBody?.error || errBody?.message || errBody?.details;
+          if (msg) throw new Error(msg);
+        } catch (inner: any) {
+          if (inner?.message && inner.message !== 'Bad Request') throw inner;
+        }
+      }
+      throw error;
+    }
     if (data?.error) throw new Error(data.error);
     return data;
   };

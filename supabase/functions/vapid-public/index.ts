@@ -2,7 +2,7 @@
 // Retorna a chave pública VAPID + subject para o PWA se inscrever.
 // Nunca retorna a chave privada.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

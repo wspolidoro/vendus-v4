@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { FunctionsHttpError } from '@supabase/supabase-js';
+import { FunctionsHttpError, FunctionsFetchError } from '@supabase/supabase-js';
 import { Button } from '@/components/ui/button';
 import { Facebook, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,6 +22,9 @@ async function fnError(e: unknown): Promise<string> {
     } catch {
       return e.message;
     }
+  }
+  if (e instanceof FunctionsFetchError || (e as any)?.name === 'FunctionsFetchError' || (e as any)?.message?.includes('Failed to send a request')) {
+    return 'Falha ao conectar à Edge Function "meta-oauth-start". Verifique se a função foi implantada no Supabase.';
   }
   return e instanceof Error ? e.message : String(e);
 }

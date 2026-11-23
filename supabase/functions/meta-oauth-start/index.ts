@@ -4,7 +4,7 @@
 // GET continua aceito temporariamente para compatibilidade com clientes antigos.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { loadPlatformMetaApp, buildAuthorizeUrl, resolveScopes } from '../_shared/meta-oauth.ts';
 
 function html(body: string, status = 200) {

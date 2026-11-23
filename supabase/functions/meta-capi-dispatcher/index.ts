@@ -5,7 +5,7 @@
 // - Persiste histórico em marketing_conversion_events com status sent|failed|skipped.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { decryptSecret } from '../_shared/meta-crypto.ts';
 import { GRAPH_BASE, graphFetch, GraphError } from '../_shared/meta-graph.ts';
 import {

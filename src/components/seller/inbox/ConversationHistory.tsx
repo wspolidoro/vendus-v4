@@ -11,7 +11,7 @@ export function ConversationHistory({ conversationId }: { conversationId: string
     <section aria-label="Histórico de atendimentos anteriores" className="space-y-3 mb-5">
       <h3 className="text-center text-xs font-medium text-muted-foreground">Histórico de atendimentos anteriores</h3>
       {history.isError && <div role="alert" className="text-center text-sm text-destructive">
-        Não foi possível carregar o histórico anterior.
+        {(history.error as any)?.message || 'Não foi possível carregar o histórico anterior.'}
         <Button variant="ghost" size="sm" onClick={() => history.isFetchNextPageError ? history.fetchNextPage() : history.refetch()}>Tentar novamente</Button>
       </div>}
       {history.hasNextPage && <div className="text-center">

@@ -2,7 +2,7 @@
 // (rotas, menus, tabelas, releases) vs páginas de doc existentes.
 // A IA SÓ classifica e redige usando nomes que aparecem nos sinais — proibido inventar.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });

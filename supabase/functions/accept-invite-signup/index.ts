@@ -1,7 +1,7 @@
 // Edge Function: accept-invite-signup
 // Cria/recupera o usuário e aceita o convite em uma única chamada server-side.
 import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from '../_shared/cors.ts';
 import { z } from "npm:zod@3.23.8";
 
 function json(body: unknown, status = 200) {

@@ -516,7 +516,12 @@ export function useConversationHistory(conversationId: string | null) {
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/webchat-inbox?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error('Não foi possível carregar o histórico anterior');
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        const msg = errJson.details || errJson.error || errJson.message || `HTTP ${response.status}`;
+        console.error('[useConversationHistory] error:', response.status, errJson);
+        throw new Error(`Não foi possível carregar o histórico: ${msg}`);
+      }
       return response.json() as Promise<{
         messages: WebChatMessage[];
         next_cursor: { created_at: string; id: string } | null;
@@ -652,7 +657,11 @@ export function useSendAgentMessage() {
         }),
       });
 
-      if (!res.ok) throw new Error('Failed to send message');
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        console.error('[useSendAgentMessage] error response:', res.status, errorData);
+        throw new Error(errorData.details || errorData.error || errorData.message || `Falha no envio (${res.status})`);
+      }
       return res.json();
     },
     // Optimistic update - show message immediately.

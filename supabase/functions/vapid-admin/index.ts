@@ -4,7 +4,7 @@
 // POST { action: 'generate' | 'rotate' } -> gera novo par (privada criptografada)
 // POST { action: 'update_subject', subject } -> valida mailto: e persiste
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import webpush from 'npm:web-push@3.6.7';
 import { encryptSecret } from '../_shared/meta-crypto.ts';
 

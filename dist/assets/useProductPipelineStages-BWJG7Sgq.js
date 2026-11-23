@@ -1,1 +1,0 @@
-import{e as a,s as i}from"./index-DxVlLjSb.js";function o(e){return a({queryKey:["pipeline-stages",e],enabled:!!e,queryFn:async()=>{const{data:s,error:r}=await i.from("pipeline_stages").select("id, product_id, name, color, order_index").eq("product_id",e).order("order_index");if(r)throw r;return s||[]}})}export{o as u};

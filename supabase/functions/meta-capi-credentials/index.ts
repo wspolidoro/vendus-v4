@@ -3,7 +3,7 @@
 // - GET retorna configuração atual (token mascarado).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { encryptSecret, decryptSecret, maskSecret } from '../_shared/meta-crypto.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;

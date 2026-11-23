@@ -104,10 +104,22 @@ export function InstagramWizard({ open, onClose, editing }: Props) {
   }, [step, draftId, webhookOk]);
 
   const handleCreateDraft = async () => {
-    if (!profile?.organization_id) return;
+    let orgId = profile?.organization_id;
+    if (!orgId) {
+      const { data: userProfile } = await supabase.from('profiles').select('organization_id').maybeSingle();
+      orgId = userProfile?.organization_id ?? null;
+      if (!orgId) {
+        const { data: firstOrg } = await supabase.from('organizations').select('id').limit(1).maybeSingle();
+        orgId = firstOrg?.id ?? null;
+      }
+    }
+    if (!orgId) {
+      toast.error('Nenhuma empresa encontrada. Crie uma empresa no Super Admin → Empresas.');
+      return;
+    }
     if (!form.display_name.trim()) { toast.error('Dê um nome para esta conexão'); return; }
     const res = await draft.mutateAsync({
-      organization_id: profile.organization_id,
+      organization_id: orgId,
       display_name: form.display_name.trim(),
       connection_id: draftId ?? undefined,
     });
@@ -119,7 +131,16 @@ export function InstagramWizard({ open, onClose, editing }: Props) {
   };
 
   const handleActivate = async () => {
-    if (!profile?.organization_id || !draftId) return;
+    let orgId = profile?.organization_id;
+    if (!orgId) {
+      const { data: userProfile } = await supabase.from('profiles').select('organization_id').maybeSingle();
+      orgId = userProfile?.organization_id ?? null;
+      if (!orgId) {
+        const { data: firstOrg } = await supabase.from('organizations').select('id').limit(1).maybeSingle();
+        orgId = firstOrg?.id ?? null;
+      }
+    }
+    if (!orgId || !draftId) return;
 
     if (authStyle === 'ig_user_token') {
       if (!form.app_id || !form.ig_business_account_id || !form.ig_user_access_token) {
@@ -133,7 +154,7 @@ export function InstagramWizard({ open, onClose, editing }: Props) {
 
     const res: any = await save.mutateAsync({
       connection_id: draftId,
-      organization_id: profile.organization_id,
+      organization_id: orgId,
       display_name: form.display_name,
       app_id: form.app_id,
       app_secret: form.app_secret || undefined,

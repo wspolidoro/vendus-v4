@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { FunctionsHttpError } from '@supabase/supabase-js';
+import { FunctionsHttpError, FunctionsFetchError } from '@supabase/supabase-js';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,9 @@ interface AdAcctOpt {
 async function fnError(e: any): Promise<string> {
   if (e instanceof FunctionsHttpError) {
     try { const b = await e.context.json(); return b?.error || b?.details || e.message; } catch {}
+  }
+  if (e instanceof FunctionsFetchError || e?.name === 'FunctionsFetchError' || e?.message?.includes('Failed to send a request')) {
+    return 'Falha ao conectar à Edge Function "meta-oauth-finalize". Verifique se a função foi implantada no Supabase.';
   }
   return e?.message ?? String(e);
 }

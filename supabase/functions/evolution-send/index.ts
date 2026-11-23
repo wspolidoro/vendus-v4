@@ -436,9 +436,11 @@ Deno.serve(async (req) => {
     let lidAttempted: string | null = null;
     let confirmedJidAttempted: string | null = null;
 
+    const instanceName = instance.name || instance.instance_id;
+
     switch (type) {
       case "text": {
-        const r = await evoSendWithPhoneFallback(
+        let r = await evoSendWithPhoneFallback(
           url, apikey, `/send/text`,
           (p) => ({
             number: p,
@@ -448,6 +450,19 @@ Deno.serve(async (req) => {
           phone,
           { lidJid: waLid, confirmedJids },
         );
+        if (r.res.status === 404 && instanceName) {
+          console.warn(`[evolution-send] /send/text 404, falling back to /message/sendText/${instanceName}`);
+          r = await evoSendWithPhoneFallback(
+            url, apikey, `/message/sendText/${encodeURIComponent(instanceName)}`,
+            (p) => ({
+              number: p,
+              text: payload.text,
+              ...(quoted ? { quoted } : {}),
+            }),
+            phone,
+            { lidJid: waLid, confirmedJids },
+          );
+        }
         res = r.res; phoneUsed = r.phoneUsed; targetUsed = r.targetUsed; lidAttempted = r.lidAttempted ?? null; confirmedJidAttempted = r.confirmedJidAttempted ?? null;
         break;
       }
@@ -456,7 +471,7 @@ Deno.serve(async (req) => {
         const mediaType = payload.type || payload.mediatype || "image";
         const isDataUrl = typeof rawMedia === "string" && rawMedia.startsWith("data:");
         console.log(`[evolution-send] media transport=${isDataUrl ? "base64" : "url"} mimetype=${payload.mimetype || "unknown"}`);
-        const r = await evoSendWithPhoneFallback(
+        let r = await evoSendWithPhoneFallback(
           url, apikey, `/send/media`,
           (p) => {
             const mp: Record<string, any> = {
@@ -473,6 +488,26 @@ Deno.serve(async (req) => {
           phone,
           { lidJid: waLid, confirmedJids },
         );
+        if (r.res.status === 404 && instanceName) {
+          console.warn(`[evolution-send] /send/media 404, falling back to /message/sendMedia/${instanceName}`);
+          r = await evoSendWithPhoneFallback(
+            url, apikey, `/message/sendMedia/${encodeURIComponent(instanceName)}`,
+            (p) => {
+              const mp: Record<string, any> = {
+                number: p,
+                type: mediaType,
+                caption: payload.caption,
+                fileName: payload.fileName,
+              };
+              if (isDataUrl) mp.media = rawMedia; else mp.url = rawMedia;
+              if (payload.mimetype) mp.mimetype = payload.mimetype;
+              if (quoted) mp.quoted = quoted;
+              return mp;
+            },
+            phone,
+            { lidJid: waLid, confirmedJids },
+          );
+        }
         res = r.res; phoneUsed = r.phoneUsed; targetUsed = r.targetUsed; lidAttempted = r.lidAttempted ?? null; confirmedJidAttempted = r.confirmedJidAttempted ?? null;
         break;
       }

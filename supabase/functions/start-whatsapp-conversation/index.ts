@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       .select("id, status, assigned_user_id, lead_id")
       .eq("organization_id", profile.organization_id)
       .eq("channel", "whatsapp")
-      .eq("visitor_phone_normalized", normalizedPhone);
+      .eq("visitor_phone", normalizedPhone);
 
     conversationLookup = provider === "meta"
       ? conversationLookup.eq("meta_connection_id", connectionId)
@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
 
     if (lookupError) {
       console.error("[start-whatsapp-conversation] lookup failed", lookupError);
-      return json({ error: "Conversation lookup failed" }, 500);
+      return json({ error: lookupError.message || "Conversation lookup failed" }, 500);
     }
 
     const existing = conversations?.find((conversation) => conversation.status !== "closed")
@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
         .select("id, status, assigned_user_id, lead_id")
         .eq("organization_id", profile.organization_id)
         .eq("channel", "whatsapp")
-        .eq("visitor_phone_normalized", normalizedPhone)
+        .eq("visitor_phone", normalizedPhone)
         .neq("status", "closed");
 
       raceLookup = provider === "meta"
@@ -535,7 +535,10 @@ async function sendInitialMessage({
 
   if (error || data?.ok === false || data?.error) {
     console.error("[start-whatsapp-conversation] Evolution initial send failed", error || data?.error);
-    return data?.message || "A conversa foi aberta, mas a primeira mensagem não pôde ser enviada.";
+    const detail = data?.error || (error instanceof Error ? error.message : null);
+    return detail
+      ? `A conversa foi aberta, mas a mensagem falhou: ${detail}`
+      : "A conversa foi aberta, mas a primeira mensagem não pôde ser enviada.";
   }
 
   const { error: messageError } = await supabase.from("webchat_messages").insert({

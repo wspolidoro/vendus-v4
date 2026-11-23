@@ -4,7 +4,7 @@
 //  - fora: exige template HSM aprovado
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { z } from 'npm:zod@3.23.8';
 import { GRAPH_BASE, graphFetch, GraphError } from '../_shared/meta-graph.ts';
 import { decryptSecret } from '../_shared/meta-crypto.ts';

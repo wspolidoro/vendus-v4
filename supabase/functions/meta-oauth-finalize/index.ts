@@ -5,7 +5,7 @@
 //                  ads?: { ad_account_id, business_id?, account_name? } }
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { encryptSecret, decryptSecret, generateVerifyToken } from '../_shared/meta-crypto.ts';
 import { loadPlatformMetaApp } from '../_shared/meta-oauth.ts';
 import { subscribeIgWebhookFields, IG_SUBSCRIBED_FIELDS } from '../_shared/ig-subscribe.ts';

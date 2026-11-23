@@ -1,7 +1,7 @@
 // Webhook legado de WhatsApp (BotConversa/IsiChat) — DESATIVADO.
 // Hoje a plataforma usa apenas Evolution Go via supabase/functions/evolution-webhook.
 
-import { corsHeaders } from 'npm:@supabase/supabase-js/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 
 Deno.serve((req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });

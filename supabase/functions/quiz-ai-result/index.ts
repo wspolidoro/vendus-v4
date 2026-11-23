@@ -1,7 +1,7 @@
 // Quiz AI Result — gera diagnóstico personalizado a partir das respostas do quiz.
 // Retorna 4 seções: diagnostico, oportunidades, proximos_passos, oferta.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { resolveAIConfig, prepareAIRequestBody } from '../_shared/ai-router.ts';
 
 interface Body {

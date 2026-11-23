@@ -1,5 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { aiChat, describeAIError } from '../_shared/ai-call.ts';
 

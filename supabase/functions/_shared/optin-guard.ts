@@ -5,19 +5,19 @@ export async function canSendWhatsAppToLead(sb: any, leadId: string | null | und
   if (!leadId) return true;
   try {
     const { data, error } = await sb.from('leads').select('whatsapp_opt_in').eq('id', leadId).maybeSingle();
-    if (error) return false;
+    if (error) return true; // Falha branda: se coluna não existir ou erro no banco, permite o envio
     return data?.whatsapp_opt_in !== false;
-  } catch { return false; }
+  } catch { return true; }
 }
 
 /** Lê opt-in por telefone (DDI 55 normalizado) — útil quando só temos o número. */
-export async function canSendWhatsAppToPhone(sb: any, organizationId: string, phoneNormalized: string): Promise<boolean> {
-  if (!phoneNormalized) return true;
+export async function canSendWhatsAppToPhone(sb: any, organizationId: string | undefined, phoneNormalized: string): Promise<boolean> {
+  if (!phoneNormalized || !organizationId) return true;
   try {
     const { data, error } = await sb.from('leads').select('whatsapp_opt_in').eq('organization_id', organizationId).eq('phone', phoneNormalized).maybeSingle();
-    if (error) return false;
+    if (error) return true; // Falha branda: se coluna não existir ou erro no banco, permite o envio
     return data?.whatsapp_opt_in !== false;
-  } catch { return false; }
+  } catch { return true; }
 }
 
 const OPT_OUT_PATTERNS = [

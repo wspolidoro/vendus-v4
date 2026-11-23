@@ -80,19 +80,20 @@ export function EvolutionManager() {
     }
   }, [config]);
 
-  const cleanUrl = url.replace(/\/$/, '');
+  const cleanUrl = url.trim().replace(/\/+$/, '');
+  const cleanKey = globalApiKey.trim();
   const isConfigured = !!(config?.evolution_go_url && config?.evolution_go_global_api_key);
 
   const handleTest = () => {
     setTestResult(null);
-    testMut.mutate({ url: cleanUrl, globalApiKey }, {
+    testMut.mutate({ url: cleanUrl, globalApiKey: cleanKey }, {
       onSuccess: (data: any) => setTestResult({ ok: !!data?.ok, msg: data?.message || 'OK' }),
       onError: (e: any) => setTestResult({ ok: false, msg: e.message }),
     });
   };
 
   const handleSave = () => {
-    updateCfg.mutate({ evolution_go_url: cleanUrl, evolution_go_global_api_key: globalApiKey });
+    updateCfg.mutate({ evolution_go_url: cleanUrl, evolution_go_global_api_key: cleanKey });
   };
 
   return (
@@ -361,6 +362,11 @@ function InstancesTable() {
               <p className="mt-1 text-sm text-muted-foreground">
                 Tente novamente. Se o erro persistir, contate o suporte.
               </p>
+              {error && (
+                <p className="mt-2 text-xs text-destructive font-mono bg-destructive/10 p-2 rounded max-w-md mx-auto">
+                  {(error as any)?.message || String(error)}
+                </p>
+              )}
             </div>
             <Button variant="outline" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" />
