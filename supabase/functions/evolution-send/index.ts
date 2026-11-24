@@ -1,6 +1,72 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { normalizePhoneBR, phoneVariantsBR } from "../_shared/phone.ts";
-import { canSendWhatsAppToPhone } from "../_shared/optin-guard.ts";
+
+// --- Helpers embutidos (autocontidos para o editor do Supabase) ---
+function normalizePhoneBR(input: unknown): string | null {
+  if (input === null || input === undefined) return null;
+  let d = String(input).replace(/\D/g, '').replace(/^0+/, '');
+  if (d.length < 8) return null;
+  if (d.startsWith('55') && (d.length === 12 || d.length === 13)) {
+    d = d.substring(2);
+  }
+  if (d.length === 10) {
+    const ddd = d.substring(0, 2);
+    const rest = d.substring(2);
+    if (/^[6-9]/.test(rest)) {
+      d = ddd + '9' + rest;
+    }
+  }
+  if (d.length === 10 || d.length === 11) {
+    d = '55' + d;
+  }
+  return d;
+}
+
+function phoneVariantsBR(input: unknown): string[] {
+  const raw = String(input ?? '').replace(/\D/g, '').replace(/^0+/, '');
+  if (!raw) return [];
+  const variants = new Set<string>();
+  variants.add(raw);
+  const canonical = normalizePhoneBR(raw);
+  if (canonical) {
+    variants.add(canonical);
+    variants.add(canonical.substring(2));
+    if (canonical.length === 13) {
+      const ddd = canonical.substring(2, 4);
+      const rest = canonical.substring(5);
+      variants.add('55' + ddd + rest);
+      variants.add(ddd + rest);
+    }
+  }
+  return Array.from(variants).filter(Boolean);
+}
+
+async function canSendWhatsAppToPhone(sb: any, organizationId: string | undefined, phoneNormalized: string): Promise<boolean> {
+  if (!phoneNormalized || !organizationId) return true;
+  try {
+    const { data, error } = await sb.from('leads').select('whatsapp_opt_in').eq('organization_id', organizationId).eq('phone', phoneNormalized).maybeSingle();
+    if (error) return true;
+    return data?.whatsapp_opt_in !== false;
+  } catch { return true; }
+}
+
+async function assertOrgActive(
+  supabase: any,
+  organization_id: string | null | undefined,
+): Promise<{ ok: true } | { ok: false; status: number; body: { error: string } }> {
+  if (!organization_id) return { ok: true };
+  try {
+    const { data, error } = await supabase
+      .from("organizations")
+      .select("status")
+      .eq("id", organization_id)
+      .maybeSingle();
+    if (error || !data) return { ok: true };
+    if (data.status && data.status !== "active") {
+      return { ok: false, status: 403, body: { error: "organization_suspended" } };
+    }
+  } catch { /* ignore */ }
+  return { ok: true };
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -357,7 +423,6 @@ Deno.serve(async (req) => {
     }
 
     {
-      const { assertOrgActive } = await import("../_shared/org-status.ts");
       const guard = await assertOrgActive(supabase, organization_id);
       if (!guard.ok) {
         return new Response(JSON.stringify(guard.body), {
@@ -371,19 +436,23 @@ Deno.serve(async (req) => {
     // Resolve instance
     let instance: any;
     if (instance_id) {
-      const { data } = await supabase
-        .from("evolution_instances").select("*")
-        .eq("id", instance_id).eq("organization_id", organization_id).single();
+      let query = supabase.from("evolution_instances").select("*").eq("id", instance_id);
+      if (organization_id) {
+        query = query.or(`organization_id.eq.${organization_id},organization_id.is.null,created_by_super_admin.eq.true`);
+      }
+      const { data } = await query.maybeSingle();
       instance = data;
     } else {
-      // Sem instance_id: pega a melhor instância conectada da org (default primeiro, senão mais recente)
-      const { data } = await supabase
+      // Sem instance_id: pega a melhor instância conectada da org (ou global)
+      let query = supabase
         .from("evolution_instances").select("*")
-        .eq("organization_id", organization_id)
         .eq("status", "connected")
         .order("is_default", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(1).maybeSingle();
+        .order("created_at", { ascending: false });
+      if (organization_id) {
+        query = query.or(`organization_id.eq.${organization_id},organization_id.is.null,created_by_super_admin.eq.true`);
+      }
+      const { data } = await query.limit(1).maybeSingle();
       instance = data;
     }
     if (!instance) {

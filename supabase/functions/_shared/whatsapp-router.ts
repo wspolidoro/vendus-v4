@@ -128,6 +128,21 @@ function normalizePhoneBR(p: string): string {
   return phone;
 }
 
+async function extractInvokeErrorBody(sendErr: any): Promise<any> {
+  if (!sendErr) return null;
+  const candidates = [sendErr?.context, sendErr?.context?.response, sendErr?.response];
+  for (const c of candidates) {
+    if (c && typeof (c as Response).clone === 'function' && typeof (c as Response).text === 'function') {
+      try {
+        const txt = await (c as Response).clone().text();
+        if (!txt) return null;
+        try { return JSON.parse(txt); } catch { return { raw: txt.slice(0, 500) }; }
+      } catch { /* try next */ }
+    }
+  }
+  return null;
+}
+
 export async function sendWhatsAppForConversation(
   input: WARouterInput,
 ): Promise<WARouterResult> {
@@ -243,19 +258,20 @@ export async function sendWhatsAppForConversation(
   }
 
   const { data, error } = await supabase.functions.invoke('evolution-send', { body: evoBody });
-  const ok = !error && (data as any)?.ok !== false;
+  const realBody = (await extractInvokeErrorBody(error)) ?? data ?? null;
+  const ok = !error && (realBody as any)?.ok !== false && (data as any)?.ok !== false;
   if (!ok) {
-    console.error('[wa-router] evolution-send FAILED:', JSON.stringify({ error, data }).slice(0, 500));
-    const code = (data as any)?.code ?? undefined;
-    const msg = (data as any)?.message ?? undefined;
+    console.error('[wa-router] evolution-send FAILED:', JSON.stringify({ error, data, realBody }).slice(0, 500));
+    const code = (realBody as any)?.code ?? (data as any)?.code ?? undefined;
+    const msg = (realBody as any)?.message ?? (realBody as any)?.error ?? (data as any)?.message ?? undefined;
     return {
       ok: false,
       provider,
       code,
-      error: (data as any)?.error || error?.message || (data as any)?.body || 'evolution-send failed',
+      error: msg || (data as any)?.error || error?.message || (data as any)?.body || 'evolution-send failed',
       message: msg,
-      raw: data,
+      raw: realBody || data,
     };
   }
-  return { ok: true, provider, messageId: extractProviderMessageId(data), raw: data };
+  return { ok: true, provider, messageId: extractProviderMessageId(realBody || data), raw: realBody || data };
 }
