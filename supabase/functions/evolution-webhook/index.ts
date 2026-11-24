@@ -1230,8 +1230,45 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Guard: instância sem organização vinculada não pode gerar conversas/leads
-    // (inserts em webchat_conversations/leads violariam NOT NULL organization_id).
+    // Guard: instância sem organização vinculada tenta resolver via conversa existente ou org padrão
+    if (!instance.organization_id) {
+      try {
+        const rawPhone = String((norm as any).phone || (norm as any).remoteJid || '').replace(/\D/g, '');
+        const phoneVariants = rawPhone ? phoneVariantsBR(rawPhone) : [];
+        if (phoneVariants.length > 0) {
+          const { data: convMatch } = await supabase
+            .from("webchat_conversations")
+            .select("organization_id")
+            .eq("evolution_instance_id", instance.id)
+            .or(`visitor_phone.in.(${phoneVariants.join(",")}),visitor_phone_normalized.in.(${phoneVariants.join(",")})`)
+            .order("last_message_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (convMatch?.organization_id) {
+            instance.organization_id = convMatch.organization_id;
+            console.log("[evolution-webhook] resolved organization_id from conversation:", instance.organization_id);
+          }
+        }
+        if (!instance.organization_id) {
+          const { data: firstOrg } = await supabase
+            .from("organizations")
+            .select("id")
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (firstOrg?.id) {
+            instance.organization_id = firstOrg.id;
+            console.log("[evolution-webhook] resolved organization_id from default org:", instance.organization_id);
+          }
+        }
+        if (instance.organization_id) {
+          await supabase.from("evolution_instances").update({ organization_id: instance.organization_id }).eq("id", instance.id);
+        }
+      } catch (orgResErr) {
+        console.warn("[evolution-webhook] failed to resolve fallback organization_id:", orgResErr);
+      }
+    }
+
     if (!instance.organization_id) {
       console.warn(
         "[evolution-webhook] instance missing organization_id — ignoring:",
@@ -1622,6 +1659,7 @@ Deno.serve(async (req) => {
             // Isolamento por caixa: só reaproveita conversa da MESMA instância Evolution,
             // sem invadir caixas Meta/IG. Conversas encerradas são imutáveis:
             // uma nova mensagem outbound inicia outro atendimento.
+            const outVariants = remotePhoneCandidates.length > 0 ? remotePhoneCandidates : [remotePhoneCanonical];
             const { data: existingConvOut } = await supabase
               .from("webchat_conversations")
               .select("id, status")
@@ -1630,7 +1668,7 @@ Deno.serve(async (req) => {
               .eq("evolution_instance_id", instance.id)
               .is("meta_connection_id", null)
               .is("instagram_connection_id", null)
-              .eq("visitor_phone_normalized", remotePhoneCanonical)
+              .or(`visitor_phone.in.(${outVariants.join(",")}),visitor_phone_normalized.in.(${outVariants.join(",")})`)
               .neq("status", "closed")
               .order("last_message_at", { ascending: false, nullsFirst: false })
               .limit(1)
@@ -2040,6 +2078,7 @@ Deno.serve(async (req) => {
       let conversationId: string | null = null;
       let existing: { id: string; status?: string | null } | null = null;
 
+      const inVariants = phoneCandidates.length > 0 ? phoneCandidates : [phoneCanonical];
       const { data: existingByPhone } = await supabase
         .from("webchat_conversations")
         .select("id, status")
@@ -2048,7 +2087,7 @@ Deno.serve(async (req) => {
         .eq("evolution_instance_id", instance.id)
         .is("meta_connection_id", null)
         .is("instagram_connection_id", null)
-        .eq("visitor_phone_normalized", phoneCanonical)
+        .or(`visitor_phone.in.(${inVariants.join(",")}),visitor_phone_normalized.in.(${inVariants.join(",")})`)
         .neq("status", "closed")
         .order("last_message_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
@@ -2213,12 +2252,12 @@ Deno.serve(async (req) => {
           .limit(1)
           .maybeSingle();
 
-        // Lookup do lead pelo telefone NORMALIZADO (anti-duplicação por DDI/9 móvel)
+        // Lookup do lead pelo telefone
         let { data: lead } = await supabase
           .from("leads")
           .select("id, name")
           .eq("organization_id", instance.organization_id)
-          .eq("phone_normalized", phoneCanonical)
+          .or(`phone.in.(${inVariants.join(",")}),phone_normalized.in.(${inVariants.join(",")})`)
           .limit(1)
           .maybeSingle();
 
