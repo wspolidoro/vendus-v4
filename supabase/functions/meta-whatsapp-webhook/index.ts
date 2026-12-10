@@ -110,6 +110,18 @@ Deno.serve(async (req: Request) => {
       connRow = data ?? null;
     }
     if (!connRow || connRow.webhook_verify_token !== token) {
+      // Fallback Tech Provider: aceita também o Verify Token global configurado em platform_settings
+      if (!pathConnectionId) {
+        const { data: ps } = await sb
+          .from('platform_settings')
+          .select('meta_wa_webhook_verify_token')
+          .limit(1)
+          .maybeSingle();
+        if (ps?.meta_wa_webhook_verify_token && ps.meta_wa_webhook_verify_token === token) {
+          console.log('[verify] ok (platform global webhook)');
+          return new Response(challenge, { status: 200, headers: { 'Content-Type': 'text/plain' } });
+        }
+      }
       console.log('[verify] reject', { has_path_id: !!pathConnectionId });
       return new Response('forbidden', { status: 403 });
     }
@@ -246,6 +258,18 @@ Deno.serve(async (req: Request) => {
         try { await handleStatus(sb, st); } catch (e) { console.error('status error', e); }
       }
 
+      // Coexistência (Coex): ecos de mensagens enviadas pelo WhatsApp Business App no celular
+      if (change?.field === 'smb_message_echoes') {
+        const echoes = Array.isArray(value.message_echoes) ? value.message_echoes : [];
+        for (const echo of echoes) {
+          try {
+            await handleCoexMessageEcho(sb, conn, echo);
+          } catch (e) {
+            console.error('[coex echo error]', e);
+          }
+        }
+      }
+
       // template status updates
       if (change?.field === 'message_template_status_update') {
         try {
@@ -261,6 +285,96 @@ Deno.serve(async (req: Request) => {
   // Sempre 200 — Meta reenvia se receber qualquer outro código
   return new Response('ok', { status: 200, headers: { ...corsHeaders, 'Content-Type': 'text/plain' } });
 });
+
+async function handleCoexMessageEcho(sb: any, conn: any, echo: any) {
+  const toRaw = String(echo?.to ?? '');
+  if (!toRaw) return;
+  const toNorm = normalizePhoneBR(toRaw) ?? toRaw;
+  const metaMsgId = String(echo?.id ?? '');
+
+  // Dedupe: se já salvamos esta mensagem (ex: enviada pelo próprio Vendus), ignora
+  if (metaMsgId) {
+    const { data: dup } = await sb
+      .from('webchat_messages')
+      .select('id')
+      .eq('meta_message_id', metaMsgId)
+      .limit(1)
+      .maybeSingle();
+    if (dup?.id) return;
+  }
+
+  const nowIso = new Date().toISOString();
+  const { data: existing } = await sb
+    .from('webchat_conversations')
+    .select('id')
+    .eq('organization_id', conn.organization_id)
+    .eq('channel', 'whatsapp')
+    .eq('meta_connection_id', conn.id)
+    .eq('visitor_phone_normalized', toNorm)
+    .neq('status', 'closed')
+    .order('last_message_at', { ascending: false, nullsFirst: false })
+    .limit(1);
+
+  let conversationId: string;
+  if (existing && existing.length > 0) {
+    conversationId = existing[0].id;
+    await sb.from('webchat_conversations').update({ last_message_at: nowIso }).eq('id', conversationId);
+  } else {
+    const { data: widget } = await sb
+      .from('webchat_widgets')
+      .select('id')
+      .eq('organization_id', conn.organization_id)
+      .eq('is_active', true)
+      .limit(1)
+      .maybeSingle();
+    const { data: lead } = await sb
+      .from('leads')
+      .select('id')
+      .eq('organization_id', conn.organization_id)
+      .eq('phone_normalized', toNorm)
+      .limit(1)
+      .maybeSingle();
+    const { data: created, error: convErr } = await sb
+      .from('webchat_conversations')
+      .insert({
+        organization_id: conn.organization_id,
+        widget_id: widget?.id ?? null,
+        lead_id: lead?.id ?? null,
+        channel: 'whatsapp',
+        meta_connection_id: conn.id,
+        visitor_phone: toNorm,
+        visitor_phone_normalized: toNorm,
+        visitor_name: toNorm,
+        status: 'human_active',
+        last_message_at: nowIso,
+      })
+      .select('id')
+      .single();
+    if (convErr || !created?.id) {
+      console.error('[coex echo] failed to create conversation:', convErr?.message);
+      return;
+    }
+    conversationId = created.id;
+  }
+
+  const msgType = String(echo?.type ?? 'text');
+  const content =
+    msgType === 'text'
+      ? String(echo?.text?.body ?? '')
+      : String(echo?.[msgType]?.caption ?? `[${msgType}]`);
+
+  await sb.from('webchat_messages').insert({
+    conversation_id: conversationId,
+    direction: 'outbound',
+    sender_type: 'agent',
+    content: content || `[${msgType}]`,
+    content_type: msgType === 'image' ? 'image' : msgType === 'audio' ? 'audio' : msgType === 'video' ? 'video' : msgType === 'document' ? 'file' : 'text',
+    message_type: msgType,
+    meta_message_id: metaMsgId || null,
+    delivery_status: 'sent',
+    metadata: { source: 'whatsapp_coex_echo', raw_type: msgType },
+  });
+}
 
 async function handleInboundMessage(sb: any, conn: any, msg: any, contacts: any[]) {
   const fromRaw = String(msg.from ?? '');

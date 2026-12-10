@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 
   const { data: current, error: selErr } = await sbAdmin
     .from('platform_settings')
-    .select('id, meta_oauth_app_id, meta_oauth_app_secret_encrypted, meta_oauth_graph_version, meta_oauth_enabled, meta_oauth_scopes_override')
+    .select('id, meta_oauth_app_id, meta_oauth_app_secret_encrypted, meta_oauth_graph_version, meta_oauth_enabled, meta_oauth_scopes_override, meta_wa_embedded_config_id, meta_wa_webhook_verify_token')
     .limit(1)
     .maybeSingle();
   if (selErr) return json({ error: selErr.message }, 500);
@@ -53,7 +53,10 @@ Deno.serve(async (req) => {
       enabled: !!current?.meta_oauth_enabled,
       has_secret: !!current?.meta_oauth_app_secret_encrypted,
       scopes_override: (current as any)?.meta_oauth_scopes_override ?? '',
+      wa_embedded_config_id: (current as any)?.meta_wa_embedded_config_id ?? '',
+      wa_webhook_verify_token: (current as any)?.meta_wa_webhook_verify_token ?? '',
       callback_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/meta-oauth-callback`,
+      wa_webhook_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/meta-whatsapp-webhook`,
     });
   }
 
@@ -90,6 +93,12 @@ Deno.serve(async (req) => {
   if (typeof body.scopes_override === 'string') {
     const v = body.scopes_override.trim();
     patch.meta_oauth_scopes_override = v || null;
+  }
+  if (typeof body.wa_embedded_config_id === 'string') {
+    patch.meta_wa_embedded_config_id = body.wa_embedded_config_id.trim() || null;
+  }
+  if (typeof body.wa_webhook_verify_token === 'string') {
+    patch.meta_wa_webhook_verify_token = body.wa_webhook_verify_token.trim() || null;
   }
 
   if (!current?.id) {

@@ -9,7 +9,23 @@ import { z } from 'npm:zod@3.23.8';
 import { GRAPH_BASE, graphFetch, GraphError } from '../_shared/meta-graph.ts';
 import { decryptSecret } from '../_shared/meta-crypto.ts';
 import { normalizePhoneBR } from '../_shared/phone.ts';
-import { canSendWhatsAppToPhone } from '../_shared/optin-guard.ts';
+// import { canSendWhatsAppToPhone } from '../_shared/optin-guard.ts';
+async function canSendWhatsAppToPhoneSafe(sb: any, organizationId: string | undefined, phoneNormalized: string): Promise<boolean> {
+  if (!phoneNormalized || !organizationId) return true;
+  try {
+    const { data, error } = await sb
+      .from('leads')
+      .select('whatsapp_opt_in')
+      .eq('organization_id', organizationId)
+      .eq('phone', phoneNormalized)
+      .limit(1)
+      .maybeSingle();
+    if (error) return true;
+    return data?.whatsapp_opt_in !== false;
+  } catch {
+    return true;
+  }
+}
 import { inspectIsoBmff, isMetaCompatibleM4a } from '../_shared/iso-bmff.ts';
 import { inspectOggOpus } from '../_shared/ogg-opus.ts';
 import { resolveMetaAudioUploadMime } from '../_shared/meta-audio-upload.ts';
@@ -278,7 +294,7 @@ Deno.serve(async (req: Request) => {
   const toNorm = (normalizePhoneBR(to) ?? String(to)).replace(/^\+/, '');
 
   // opt-in guard: bloqueia envios para leads que pediram para sair
-  const allowed = await canSendWhatsAppToPhone(sbAdmin, conn.organization_id, toNorm);
+  const allowed = await canSendWhatsAppToPhoneSafe(sbAdmin, conn.organization_id, toNorm);
   if (!allowed) {
     return json({ error: 'OPTED_OUT', message: 'Lead optou por sair da lista de WhatsApp.' }, 422);
   }

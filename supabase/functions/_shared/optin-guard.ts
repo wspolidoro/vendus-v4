@@ -14,7 +14,13 @@ export async function canSendWhatsAppToLead(sb: any, leadId: string | null | und
 export async function canSendWhatsAppToPhone(sb: any, organizationId: string | undefined, phoneNormalized: string): Promise<boolean> {
   if (!phoneNormalized || !organizationId) return true;
   try {
-    const { data, error } = await sb.from('leads').select('whatsapp_opt_in').eq('organization_id', organizationId).eq('phone', phoneNormalized).maybeSingle();
+    const { data, error } = await sb
+      .from('leads')
+      .select('whatsapp_opt_in')
+      .eq('organization_id', organizationId)
+      .eq('phone', phoneNormalized)
+      .limit(1)
+      .maybeSingle();
     if (error) return true; // Falha branda: se coluna não existir ou erro no banco, permite o envio
     return data?.whatsapp_opt_in !== false;
   } catch { return true; }

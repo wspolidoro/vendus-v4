@@ -13,6 +13,7 @@ import { MetaWhatsAppConnectionsPanel } from './MetaWhatsAppConnectionsPanel';
 import { InstagramConnectionsPanel } from './InstagramConnectionsPanel';
 import { NewConnectionDialog, type ConnectionProvider } from './NewConnectionDialog';
 import { MetaOAuthConnectButton } from './MetaOAuthConnectButton';
+import { MetaWhatsAppEmbeddedButton } from './MetaWhatsAppEmbeddedButton';
 import { MetaAdsConnectionsPanel } from './MetaAdsConnectionsPanel';
 import { toast } from 'sonner';
 
@@ -81,16 +82,21 @@ export function UnifiedConnectionsPanel() {
       )}
 
       {profile?.organization_id && (
-        <div className="rounded-lg border bg-gradient-to-br from-blue-500/5 to-pink-500/5 p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div className="rounded-lg border bg-gradient-to-br from-emerald-500/5 via-blue-500/5 to-pink-500/5 p-4 flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="font-semibold text-sm">Conectar Instagram + Meta Ads em 1 clique</div>
-            <div className="text-xs text-muted-foreground">Autorize com sua conta do Facebook. Nós escolhemos as permissões corretas.</div>
+            <div className="font-semibold text-sm">Conectar canais Meta em 1 clique</div>
+            <div className="text-xs text-muted-foreground">
+              Autorize com sua conta do Facebook para conectar WhatsApp Oficial (Cloud API / Coexistência), Instagram e Meta Ads.
+            </div>
           </div>
-          <MetaOAuthConnectButton
-            organizationId={profile.organization_id}
-            purpose="both"
-            label="Conectar com Facebook"
-          />
+          <div className="flex items-center gap-2 flex-wrap">
+            <MetaWhatsAppEmbeddedButton organizationId={profile.organization_id} />
+            <MetaOAuthConnectButton
+              organizationId={profile.organization_id}
+              purpose="both"
+              label="Instagram + Facebook + Ads"
+            />
+          </div>
         </div>
       )}
 

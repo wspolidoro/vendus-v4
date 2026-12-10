@@ -48,6 +48,9 @@ export function MetaOAuthSettings() {
     enabled: false,
     has_secret: false,
     callback_url: '',
+    wa_webhook_url: '',
+    wa_embedded_config_id: '',
+    wa_webhook_verify_token: '',
     scopes_override: '',
   });
 
@@ -61,21 +64,25 @@ export function MetaOAuthSettings() {
     } catch (e) {
       // Fallback: carregar dados de configuração direto de platform_settings caso a Edge Function não esteja disponível
       const { data: dbData, error: dbErr } = await supabase
-        .from('platform_settings')
-        .select('meta_oauth_app_id, meta_oauth_graph_version, meta_oauth_enabled, meta_oauth_scopes_override, meta_oauth_app_secret_encrypted')
+        .from('platform_settings' as any)
+        .select('meta_oauth_app_id, meta_oauth_graph_version, meta_oauth_enabled, meta_oauth_scopes_override, meta_oauth_app_secret_encrypted, meta_wa_embedded_config_id, meta_wa_webhook_verify_token')
         .limit(1)
         .maybeSingle();
 
       if (!dbErr) {
+        const row = dbData as any;
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
         setState((s) => ({
           ...s,
-          app_id: dbData?.meta_oauth_app_id ?? '',
-          graph_version: dbData?.meta_oauth_graph_version ?? 'v21.0',
-          enabled: !!dbData?.meta_oauth_enabled,
-          has_secret: !!dbData?.meta_oauth_app_secret_encrypted,
-          scopes_override: (dbData as any)?.meta_oauth_scopes_override ?? '',
+          app_id: row?.meta_oauth_app_id ?? '',
+          graph_version: row?.meta_oauth_graph_version ?? 'v21.0',
+          enabled: !!row?.meta_oauth_enabled,
+          has_secret: !!row?.meta_oauth_app_secret_encrypted,
+          scopes_override: row?.meta_oauth_scopes_override ?? '',
+          wa_embedded_config_id: row?.meta_wa_embedded_config_id ?? '',
+          wa_webhook_verify_token: row?.meta_wa_webhook_verify_token ?? '',
           callback_url: `${supabaseUrl}/functions/v1/meta-oauth-callback`,
+          wa_webhook_url: `${supabaseUrl}/functions/v1/meta-whatsapp-webhook`,
           app_secret: '',
         }));
         setEdgeFunctionAvailable(false);
@@ -97,6 +104,8 @@ export function MetaOAuthSettings() {
         graph_version: state.graph_version,
         enabled: state.enabled,
         scopes_override: state.scopes_override,
+        wa_embedded_config_id: state.wa_embedded_config_id,
+        wa_webhook_verify_token: state.wa_webhook_verify_token,
       };
       if (state.app_secret) payload.app_secret = state.app_secret;
       const { error } = await supabase.functions.invoke('meta-oauth-admin', { body: payload });
@@ -114,6 +123,8 @@ export function MetaOAuthSettings() {
             meta_oauth_graph_version: state.graph_version.trim() || 'v21.0',
             meta_oauth_enabled: state.enabled,
             meta_oauth_scopes_override: state.scopes_override.trim() || null,
+            meta_wa_embedded_config_id: state.wa_embedded_config_id.trim() || null,
+            meta_wa_webhook_verify_token: state.wa_webhook_verify_token.trim() || null,
           };
 
           if (state.app_secret) {
@@ -149,19 +160,26 @@ export function MetaOAuthSettings() {
     }
   };
 
-  const copyCallback = () => {
-    navigator.clipboard.writeText(state.callback_url);
-    toast.success('URL copiada');
+  const copyText = (val: string, label = 'Copiado') => {
+    navigator.clipboard.writeText(val);
+    toast.success(label);
   };
+
+  const generateVerifyToken = () => {
+    const token = (crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')).slice(0, 32);
+    setState((s) => ({ ...s, wa_webhook_verify_token: token }));
+  };
+
+  const waWebhookUrl = state.wa_webhook_url || `${import.meta.env.VITE_SUPABASE_URL || ''}/functions/v1/meta-whatsapp-webhook`;
 
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Instagram className="h-6 w-6" /> Meta OAuth (Instagram + Ads)
+          <Instagram className="h-6 w-6" /> Meta Tech Provider (WhatsApp + Instagram + Ads)
         </h1>
         <p className="text-muted-foreground">
-          Registre um único Meta App aqui e todas as empresas conseguem conectar Instagram e Meta Ads em 1 clique.
+          Registre um único Meta App (Tech Provider) aqui para todas as empresas conectarem WhatsApp Oficial (Cloud API e Coexistência/Coex), Instagram, Facebook e Meta Ads em 1 clique.
         </p>
       </div>
 
@@ -195,7 +213,55 @@ export function MetaOAuthSettings() {
             <Label>URL de callback (cole em Facebook Login → Valid OAuth Redirect URIs)</Label>
             <div className="flex gap-2">
               <Input value={state.callback_url} readOnly className="font-mono text-xs" />
-              <Button variant="outline" size="icon" onClick={copyCallback}><Copy className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" onClick={() => copyText(state.callback_url, 'URL de callback copiada')}><Copy className="h-4 w-4" /></Button>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
+            <div>
+              <div className="font-semibold text-sm">WhatsApp Tech Provider (Embedded Signup — Cloud API + Coex)</div>
+              <p className="text-xs text-muted-foreground">
+                Preencha o Config ID do Login do Facebook para Empresas para liberar o botão de conexão em 1 clique do WhatsApp Oficial e WhatsApp Business App (Coexistência).
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>WhatsApp Embedded Signup Config ID</Label>
+              <Input
+                value={state.wa_embedded_config_id}
+                onChange={(e) => setState((s) => ({ ...s, wa_embedded_config_id: e.target.value }))}
+                placeholder="Ex: 1234567890123456"
+                className="font-mono text-xs"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>URL do Webhook global do WhatsApp (cole em WhatsApp → Configuração → Webhook)</Label>
+              <div className="flex gap-2">
+                <Input value={waWebhookUrl} readOnly className="font-mono text-xs" />
+                <Button variant="outline" size="icon" onClick={() => copyText(waWebhookUrl, 'URL do webhook copiada')}><Copy className="h-4 w-4" /></Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Verify Token global do Webhook WhatsApp</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={state.wa_webhook_verify_token}
+                  onChange={(e) => setState((s) => ({ ...s, wa_webhook_verify_token: e.target.value }))}
+                  placeholder="Clique em Gerar ou digite um token seguro"
+                  className="font-mono text-xs"
+                />
+                <Button type="button" variant="outline" size="sm" onClick={generateVerifyToken}>Gerar</Button>
+                {state.wa_webhook_verify_token && (
+                  <Button type="button" variant="outline" size="icon" onClick={() => copyText(state.wa_webhook_verify_token, 'Verify token copiado')}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Assine no App Meta os campos: <code>messages</code>, <code>message_template_status_update</code> e para Coexistência: <code>smb_message_echoes</code>, <code>smb_app_state_sync</code>, <code>history</code>.
+              </p>
             </div>
           </div>
 
@@ -287,7 +353,16 @@ export function MetaOAuthSettings() {
           </div>
 
           <div>
-            <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">Instagram Direct</div>
+            <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">WhatsApp Oficial (Cloud API + Coexistência)</div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {['whatsapp_business_messaging','whatsapp_business_management','business_management'].map((s) => (
+                <Badge key={s} variant="outline">{s}</Badge>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">Instagram Direct &amp; Facebook</div>
             <div className="flex flex-wrap gap-2 text-xs">
               {['pages_show_list','instagram_basic','instagram_manage_messages','pages_messaging','pages_manage_metadata'].map((s) => (
                 <Badge key={s} variant="outline">{s}</Badge>

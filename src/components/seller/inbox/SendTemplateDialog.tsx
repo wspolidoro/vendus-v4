@@ -51,7 +51,17 @@ export function SendTemplateDialog({
           },
         },
       });
-      if (error) throw error;
+      if (error) {
+        let detail = (error as any)?.message ?? 'Falha ao enviar template';
+        try {
+          const ctx = (error as any)?.context;
+          if (ctx && typeof ctx.json === 'function') {
+            const b = await ctx.json();
+            detail = b?.message || b?.error || detail;
+          }
+        } catch { /* ignore */ }
+        throw new Error(detail);
+      }
       const resp = data as any;
       if (resp?.error) {
         const msg = metaErrorMessage({ code: resp.error, title: resp.error, details: resp.message }, resp.message ?? resp.error);
