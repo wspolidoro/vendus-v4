@@ -300,7 +300,7 @@ export function useSubmitMetaWATemplate() {
   return useMutation({
     mutationFn: async (payload: { connection_id: string; name: string; language: string; category: string; components: any[] }) => {
       const { data, error } = await supabase.functions.invoke('meta-whatsapp-template-submit', { body: payload });
-      if (error) throw error;
+      if (error) throw new Error(await edgeErrorMessage(error, 'Falha ao enviar template'));
       if ((data as any)?.error) throw new Error((data as any).error);
       return data;
     },

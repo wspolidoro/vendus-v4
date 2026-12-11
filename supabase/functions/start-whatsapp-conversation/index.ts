@@ -242,6 +242,7 @@ Deno.serve(async (req) => {
       accepted_by: user.id,
       current_agent_id: null,
       visitor_phone: normalizedPhone,
+      visitor_phone_normalized: normalizedPhone,
       visitor_name: validatedLead?.name || body.lead_name?.trim() || normalizedPhone,
       widget_id: widget?.id || null,
       lead_id: validatedLead?.id || null,

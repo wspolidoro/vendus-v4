@@ -7,7 +7,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { hmacSha256Hex, timingSafeEqual } from '../_shared/meta-graph.ts';
 import { decryptSecret } from '../_shared/meta-crypto.ts';
-import { normalizePhoneBR } from '../_shared/phone.ts';
+import { normalizePhoneBR, phoneVariantsBR } from '../_shared/phone.ts';
 import { isOptOutMessage, markLeadOptOut } from '../_shared/optin-guard.ts';
 import { fireAndForgetJourneyEvent } from '../_shared/journey-bus.ts';
 import { authorizeAgentExecution } from '../_shared/agent-execution-guard.ts';
@@ -303,6 +303,11 @@ async function handleCoexMessageEcho(sb: any, conn: any, echo: any) {
     if (dup?.id) return;
   }
 
+  const toVariants = phoneVariantsBR(toNorm);
+  const toOrFilter = toVariants.length > 0
+    ? `visitor_phone_normalized.in.(${toVariants.join(',')}),visitor_phone.in.(${toVariants.join(',')})`
+    : `visitor_phone_normalized.eq.${toNorm},visitor_phone.eq.${toNorm}`;
+
   const nowIso = new Date().toISOString();
   const { data: existing } = await sb
     .from('webchat_conversations')
@@ -310,7 +315,7 @@ async function handleCoexMessageEcho(sb: any, conn: any, echo: any) {
     .eq('organization_id', conn.organization_id)
     .eq('channel', 'whatsapp')
     .eq('meta_connection_id', conn.id)
-    .eq('visitor_phone_normalized', toNorm)
+    .or(toOrFilter)
     .neq('status', 'closed')
     .order('last_message_at', { ascending: false, nullsFirst: false })
     .limit(1);
@@ -382,6 +387,11 @@ async function handleInboundMessage(sb: any, conn: any, msg: any, contacts: any[
   const metaMsgId = String(msg.id ?? '');
   const contactName = contacts?.[0]?.profile?.name ?? null;
 
+  const fromVariants = phoneVariantsBR(fromNorm);
+  const fromOrFilter = fromVariants.length > 0
+    ? `visitor_phone_normalized.in.(${fromVariants.join(',')}),visitor_phone.in.(${fromVariants.join(',')})`
+    : `visitor_phone_normalized.eq.${fromNorm},visitor_phone.eq.${fromNorm}`;
+
   // 1) localizar somente conversa ABERTA desta caixa Meta específica.
   // Conversas encerradas permanecem imutáveis; a próxima mensagem inicia um
   // novo atendimento, mantendo o histórico antigo separado.
@@ -391,7 +401,7 @@ async function handleInboundMessage(sb: any, conn: any, msg: any, contacts: any[
     .eq('organization_id', conn.organization_id)
     .eq('channel', 'whatsapp')
     .eq('meta_connection_id', conn.id)
-    .eq('visitor_phone_normalized', fromNorm)
+    .or(fromOrFilter)
     .neq('status', 'closed')
     .order('last_message_at', { ascending: false, nullsFirst: false })
     .limit(1);
