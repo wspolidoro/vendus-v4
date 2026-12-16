@@ -14,10 +14,13 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['Sora', '"Space Grotesk"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       backgroundImage: {
-        'vendus-gradient': 'linear-gradient(135deg, #3F6212, #84CC16, #BEF264)',
+        'vendus-gradient': 'linear-gradient(135deg, #FFB21E 0%, #FF5420 52%, #F2275B 100%)',
+        'cecia-ignition': 'linear-gradient(135deg, #FFB21E 0%, #FF5420 52%, #F2275B 100%)',
       },
       colors: {
         border: "hsl(var(--border))",

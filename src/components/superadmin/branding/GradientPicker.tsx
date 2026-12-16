@@ -27,9 +27,9 @@ export function GradientPicker({
 }: GradientPickerProps) {
   const scale = generateColorScale(primaryColor);
   const safeCustom = custom || {
-    start: '#3F6212',
-    mid: primaryColor || '#84CC16',
-    end: '#BEF264',
+    start: '#FFB21E',
+    mid: primaryColor || '#FF5420',
+    end: '#F2275B',
   };
 
   return (

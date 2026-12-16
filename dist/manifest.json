@@ -1,12 +1,12 @@
 {
-  "name": "Vendus",
-  "short_name": "Vendus",
-  "description": "Vendus — Plataforma de vendas com IA",
+  "name": "Cecia",
+  "short_name": "Cecia",
+  "description": "Cecia — Toda a sua empresa em uma só central.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0d14",
-  "theme_color": "#84CC16",
+  "background_color": "#120C0A",
+  "theme_color": "#FF5420",
   "icons": [
     {
       "src": "/icons/icon-72x72.png",

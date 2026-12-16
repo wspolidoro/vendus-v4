@@ -57,7 +57,7 @@ export function MetaAdsConnectionsPanel() {
         <Card className="border-dashed">
           <CardContent className="p-5 text-center">
             <p className="text-sm font-medium">Nenhuma conta de anúncios conectada</p>
-            <p className="text-xs text-muted-foreground mt-1">Adicione uma conta para criar e administrar campanhas pelo Vendus.</p>
+            <p className="text-xs text-muted-foreground mt-1">Adicione uma conta para criar e administrar campanhas pela Cecia.</p>
           </CardContent>
         </Card>
       )}

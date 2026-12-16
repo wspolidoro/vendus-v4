@@ -43,9 +43,9 @@ const STYLES = `
   50%     { transform:translateY(-11px) scale(1.3); opacity:1; }
 }
 @keyframes vorb-flash {
-  0%   { box-shadow:0 0 20px rgba(67,255,93,.6); }
-  40%  { box-shadow:0 0 90px rgba(67,255,93,1), 0 0 180px rgba(67,255,93,.5); }
-  100% { box-shadow:0 0 30px rgba(67,255,93,.7); }
+  0%   { box-shadow:0 0 20px rgba(255,84,32,.6); }
+  40%  { box-shadow:0 0 90px rgba(255,84,32,1), 0 0 180px rgba(255,178,30,.5); }
+  100% { box-shadow:0 0 30px rgba(255,84,32,.7); }
 }
 @keyframes vorb-appear {
   from { opacity:0; transform:scale(0.85) translateY(6px); }
@@ -96,12 +96,12 @@ export function VendusOrb({ status, wakeState, active, micStreamRef, onOpenChat 
     return "2.6s"; // dormindo
   })();
 
-  // ── Cor (verde normal / vermelho erro) ────────────────────────────────────
+  // ── Cor (Brasa Cecia normal / Coral erro) ─────────────────────────────────
 
   const isError = status === "error";
-  const CR = isError ? 255 : 67;
-  const CG = isError ? 60  : 255;
-  const CB = isError ? 60  : 93;
+  const CR = isError ? 242 : 255;
+  const CG = isError ? 39  : 84;
+  const CB = isError ? 91  : 32;
 
   // ── Tooltip ────────────────────────────────────────────────────────────────
 
@@ -206,8 +206,8 @@ export function VendusOrb({ status, wakeState, active, micStreamRef, onOpenChat 
   ].join(", ");
 
   const CORE_BG = isError
-    ? "radial-gradient(circle, #ff6060 0%, #8e1414 42%, #1a0303 100%)"
-    : "radial-gradient(circle, #60ff76 0%, #0e7e25 42%, #031a08 100%)";
+    ? "radial-gradient(circle, #ff6078 0%, #c81948 42%, #1a0308 100%)"
+    : "radial-gradient(circle, #FFB21E 0%, #FF5420 52%, #4a1206 100%)";
 
   const PARTICLES: { top?:number; left?:number; right?:number; bottom?:number; r:number; delay:number }[] = [
     { top: SIZE*.05,  left:  SIZE*.28,  r: SIZE*.047, delay: 0    },
@@ -297,7 +297,7 @@ export function VendusOrb({ status, wakeState, active, micStreamRef, onOpenChat 
               height:       SIZE,
               position:     "relative",
               borderRadius: "50%",
-              background:   "radial-gradient(circle at 35% 25%, #ffffff 0%, #f7fff8 28%, #dfffe5 52%, #8dff9f 100%)",
+              background:   "radial-gradient(circle at 35% 25%, #FFF3E6 0%, #FFE4C9 30%, #FFB21E 62%, #FF5420 100%)",
               boxShadow:    ORB_SHADOW,
               animation:    `vorb-pulse ${PULSE} ease-in-out infinite${wakeState === "detected" ? ", vorb-flash 0.8s ease-out" : ""}`,
               transition:   "width 0.45s ease, height 0.45s ease",
@@ -388,19 +388,18 @@ export function VendusOrb({ status, wakeState, active, micStreamRef, onOpenChat 
                 animation:    `vorb-spin ${RING_SPEED} linear infinite`,
               }} />
 
-              {/* "V" */}
+              {/* "C" (Cecia) */}
               <span style={{
-                fontFamily:  "Arial, Helvetica, sans-serif",
+                fontFamily:  "Sora, 'Space Grotesk', system-ui, sans-serif",
                 fontSize:    CORE * 0.55,
                 fontWeight:  800,
                 lineHeight:  1,
-                color:       "#ffffff",
-                textShadow:  `0 0 8px rgba(255,255,255,0.9), 0 0 18px ${gc(1)}`,
-                transform:   "scaleX(1.08)",
+                color:       "#FFF3E6",
+                textShadow:  `0 0 8px rgba(255,243,230,0.9), 0 0 18px ${gc(1)}`,
                 display:     "block",
                 userSelect:  "none",
               }}>
-                V
+                C
               </span>
             </div>
           </div>

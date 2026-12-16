@@ -47,6 +47,9 @@ interface PlatformSettings {
 }
 
 const FONT_URLS: Record<string, string> = {
+  'Space Grotesk':
+    'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap',
+  Sora: 'https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap',
   Inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
   Poppins: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap',
   Roboto: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap',
@@ -137,18 +140,22 @@ export function usePlatformBranding() {
     const root = document.documentElement;
 
     // ===== COLORS =====
-    const primary = settings.primary_color || '#84CC16';
+    const primary = settings.primary_color || '#FF5420';
+    const isDefaultCeciaPrimary = primary.toUpperCase() === '#FF5420';
     const scale = generateColorScale(primary);
     if (scale) {
       root.style.setProperty('--primary', scale.baseStr);
-      root.style.setProperty('--primary-foreground', scale.foreground);
+      root.style.setProperty('--primary-foreground', isDefaultCeciaPrimary ? '15 29% 5%' : scale.foreground);
       root.style.setProperty('--ring', scale.baseStr);
       root.style.setProperty('--sidebar-primary', scale.baseStr);
-      root.style.setProperty('--sidebar-primary-foreground', scale.foreground);
+      root.style.setProperty('--sidebar-primary-foreground', isDefaultCeciaPrimary ? '15 29% 5%' : scale.foreground);
       root.style.setProperty('--sidebar-ring', scale.baseStr);
 
       const gradStyle = (settings.gradient_style as GradientStyle) || 'vendus';
-      const gradient = buildGradient(scale, gradStyle, settings.gradient_custom || null);
+      const gradient =
+        isDefaultCeciaPrimary && gradStyle === 'vendus' && !settings.gradient_custom
+          ? 'linear-gradient(135deg, #FFB21E 0%, #FF5420 52%, #F2275B 100%)'
+          : buildGradient(scale, gradStyle, settings.gradient_custom || null);
       root.style.setProperty('--gradient-primary', gradient);
       root.style.setProperty(
         '--gradient-accent',
@@ -158,7 +165,7 @@ export function usePlatformBranding() {
         '--gradient-hero',
         `linear-gradient(135deg, hsl(${scale.lighterStr} / 0.12), hsl(${scale.baseStr} / 0.04))`
       );
-      root.style.setProperty('--shadow-glow', `0 0 20px hsl(${scale.baseStr} / 0.30)`);
+      root.style.setProperty('--shadow-glow', `0 0 22px hsl(${scale.baseStr} / 0.35)`);
     }
 
     if (settings.accent_color) {
@@ -218,14 +225,14 @@ export function usePlatformBranding() {
       let manifestLink = document.querySelector("link[rel='manifest']") as HTMLLinkElement;
       if (manifestLink) {
         const dynamicManifest = {
-          name: settings.platform_name || 'Plataforma',
-          short_name: settings.platform_name || 'Plataforma',
-          description: settings.meta_description || 'Plataforma de vendas',
+          name: settings.platform_name || 'Cecia',
+          short_name: settings.platform_name || 'Cecia',
+          description: settings.meta_description || 'Cecia — Toda a sua empresa em uma só central.',
           start_url: '/',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#0a0d14',
-          theme_color: settings.primary_color || '#84CC16',
+          background_color: '#120C0A',
+          theme_color: settings.primary_color || '#FF5420',
           icons: [192, 384, 512].map((s) => ({
             src: settings.favicon_url!,
             sizes: `${s}x${s}`,
@@ -243,7 +250,7 @@ export function usePlatformBranding() {
       }
     }
 
-    document.title = settings.browser_title || settings.platform_name || 'Plataforma';
+    document.title = settings.browser_title || settings.platform_name || 'Cecia — Central Empresarial Conectada';
 
     if (settings.primary_color) {
       let themeColor = document.querySelector("meta[name='theme-color']") as HTMLMetaElement;
@@ -255,8 +262,8 @@ export function usePlatformBranding() {
       themeColor.content = settings.primary_color;
     }
 
-    const platformName = settings.platform_name || 'Plataforma';
-    const description = settings.meta_description || 'Plataforma de vendas com IA';
+    const platformName = settings.platform_name || 'Cecia';
+    const description = settings.meta_description || 'Cecia — Toda a sua empresa em uma só central.';
 
     const updateMeta = (selector: string, attr: string, value: string) => {
       let el = document.querySelector(selector) as HTMLMetaElement;

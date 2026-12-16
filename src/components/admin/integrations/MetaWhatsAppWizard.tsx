@@ -235,10 +235,10 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
         <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
           <li>Crie um App Business na Meta.</li>
           <li>Adicione o produto WhatsApp.</li>
-          <li>Copie a URL de Callback e o Verify Token do Vendus.</li>
+          <li>Copie a URL de Callback e o Verify Token da Cecia.</li>
           <li>Cole esses dados no webhook da Meta.</li>
           <li>Gere um token permanente com Usuário do Sistema.</li>
-          <li>Cole App ID, App Secret, Phone Number ID, WABA ID e Access Token no Vendus.</li>
+          <li>Cole App ID, App Secret, Phone Number ID, WABA ID e Access Token na Cecia.</li>
           <li>Clique em Validar e salvar.</li>
         </ol>
       </PopoverContent>
@@ -326,7 +326,7 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
                   <ShieldCheck className="h-4 w-4" />
                   <AlertTitle>Este App Meta será seu</AlertTitle>
                   <AlertDescription className="text-sm">
-                    O Vendus não cria o App para você e não usa um App central neste modelo. Você vai colar
+                    A Cecia não cria o App para você e não usa um App central neste modelo. Você vai colar
                     suas próprias credenciais nos próximos passos. Você mantém controle total sobre sua conta
                     Meta.
                   </AlertDescription>
@@ -340,7 +340,7 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
                     placeholder="WhatsApp Oficial — Vendas"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    Usado apenas para identificar essa conexão no Vendus.
+                    Usado apenas para identificar essa conexão na Cecia.
                   </p>
                 </div>
               </div>
@@ -375,7 +375,7 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Token gerado automaticamente pelo Vendus, único para esta conexão.
+                    Token gerado automaticamente pela Cecia, único para esta conexão.
                   </p>
                 </div>
 
@@ -398,7 +398,7 @@ export function MetaWhatsAppWizard({ open, onClose, editing }: Props) {
                 <Alert className="border-amber-500/40">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
                   <AlertDescription className="text-sm">
-                    Sem o Webhook, o Vendus pode até enviar mensagens pela API, mas não conseguirá receber
+                    Sem o Webhook, a Cecia pode até enviar mensagens pela API, mas não conseguirá receber
                     respostas dos clientes nem atualizar status de entrega.
                   </AlertDescription>
                 </Alert>

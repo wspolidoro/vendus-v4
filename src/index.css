@@ -1,128 +1,135 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* TEMA LIGHT - Elegante e Premium */
+  /* TEMA LIGHT - Cecia (Creme + Noite + Brasa) */
   :root {
-    --background: 0 0% 99%;
-    --foreground: 222 47% 11%;
+    --background: 31 100% 98%;
+    --foreground: 15 29% 5%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 15 29% 5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 15 29% 5%;
 
-    --primary: 83 81% 44%;
-    --primary-foreground: 0 0% 100%;
+    /* Brasa #FF5420 com texto Noite #120C0A (contraste 6.0:1 conforme Guia de Marca) */
+    --primary: 14 100% 56%;
+    --primary-foreground: 15 29% 5%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 31 75% 95%;
+    --secondary-foreground: 15 29% 5%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 8% 46%;
+    --muted: 31 55% 94%;
+    --muted-foreground: 17 18% 40%;
 
-    --accent: 83 81% 44%;
-    --accent-foreground: 0 0% 100%;
+    /* Âmbar #FFB21E com texto Noite #120C0A (contraste 10.8:1) */
+    --accent: 39 100% 56%;
+    --accent-foreground: 15 29% 5%;
 
-    --destructive: 0 72% 51%;
+    /* Coral #F2275B */
+    --destructive: 345 89% 55%;
     --destructive-foreground: 0 0% 100%;
 
     --success: 142 71% 40%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 11%;
+    --warning: 39 100% 56%;
+    --warning-foreground: 15 29% 5%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 83 81% 44%;
+    --border: 25 26% 88%;
+    --input: 25 26% 88%;
+    --ring: 14 100% 56%;
 
     --radius: 0.75rem;
 
-    /* Sidebar Light */
-    --sidebar-background: 220 14% 98%;
-    --sidebar-foreground: 222 47% 20%;
-    --sidebar-primary: 83 81% 44%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 94%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 83 81% 44%;
+    /* Sidebar Light (Creme suave) */
+    --sidebar-background: 31 80% 96%;
+    --sidebar-foreground: 17 27% 18%;
+    --sidebar-primary: 14 100% 56%;
+    --sidebar-primary-foreground: 15 29% 5%;
+    --sidebar-accent: 31 65% 92%;
+    --sidebar-accent-foreground: 15 29% 5%;
+    --sidebar-border: 25 26% 88%;
+    --sidebar-ring: 14 100% 56%;
 
-    /* Vendus Gradients - Verde escuro → Lime → Verde claro */
-    --gradient-primary: linear-gradient(135deg, hsl(83 90% 25%), hsl(83 81% 44%), hsl(83 90% 70%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 14% 98%));
-    --gradient-hero: linear-gradient(135deg, hsl(83 90% 70% / 0.08), hsl(83 81% 44% / 0.04));
-    --gradient-accent: linear-gradient(135deg, hsl(83 81% 44% / 0.10), hsl(83 90% 70% / 0.04));
+    /* Cecia Gradients — Degradê "Ignição": Âmbar #FFB21E → Brasa #FF5420 → Coral #F2275B */
+    --gradient-primary: linear-gradient(135deg, #FFB21E 0%, #FF5420 52%, #F2275B 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(31 80% 97%));
+    --gradient-hero: linear-gradient(135deg, hsl(39 100% 56% / 0.10), hsl(14 100% 56% / 0.06), hsl(345 89% 55% / 0.04));
+    --gradient-accent: linear-gradient(135deg, hsl(14 100% 56% / 0.12), hsl(39 100% 56% / 0.06));
 
-    /* Sombras Light - Suaves e naturais */
-    --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.04);
-    --shadow-md: 0 4px 6px -1px hsl(222 47% 11% / 0.06), 0 2px 4px -2px hsl(222 47% 11% / 0.04);
-    --shadow-lg: 0 10px 15px -3px hsl(222 47% 11% / 0.08), 0 4px 6px -4px hsl(222 47% 11% / 0.04);
-    --shadow-glow: 0 0 20px hsl(83 81% 44% / 0.20);
+    /* Sombras Light - Quentes e naturais */
+    --shadow-sm: 0 1px 2px 0 hsl(15 29% 5% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(15 29% 5% / 0.07), 0 2px 4px -2px hsl(15 29% 5% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(15 29% 5% / 0.10), 0 4px 6px -4px hsl(15 29% 5% / 0.05);
+    --shadow-glow: 0 0 20px hsl(14 100% 56% / 0.25);
   }
 
-  /* TEMA DARK - Premium */
+  /* TEMA DARK - Cecia (Noite #120C0A + Grafite #2A1D18 + Creme #FFF3E6) */
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
+    --background: 15 29% 5%;
+    --foreground: 31 100% 95%;
 
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
+    --card: 17 27% 10%;
+    --card-foreground: 31 100% 95%;
 
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 17 27% 13%;
+    --popover-foreground: 31 100% 95%;
 
-    --primary: 83 75% 50%;
-    --primary-foreground: 222 47% 6%;
+    /* Brasa #FF5420 com texto Noite #120C0A */
+    --primary: 14 100% 56%;
+    --primary-foreground: 15 29% 5%;
 
-    --secondary: 222 30% 14%;
-    --secondary-foreground: 210 40% 98%;
+    /* Grafite #2A1D18 */
+    --secondary: 17 27% 13%;
+    --secondary-foreground: 31 100% 95%;
 
-    --muted: 222 30% 12%;
-    --muted-foreground: 215 20% 55%;
+    --muted: 17 25% 12%;
+    --muted-foreground: 28 24% 66%;
 
-    --accent: 83 75% 50%;
-    --accent-foreground: 222 47% 6%;
+    /* Âmbar #FFB21E */
+    --accent: 39 100% 56%;
+    --accent-foreground: 15 29% 5%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
+    /* Coral #F2275B */
+    --destructive: 345 89% 55%;
+    --destructive-foreground: 31 100% 95%;
 
     --success: 142 71% 45%;
-    --success-foreground: 222 47% 6%;
+    --success-foreground: 15 29% 5%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 6%;
+    --warning: 39 100% 56%;
+    --warning-foreground: 15 29% 5%;
 
-    --border: 222 30% 18%;
-    --input: 222 30% 14%;
-    --ring: 83 75% 50%;
+    --border: 17 22% 19%;
+    --input: 17 24% 15%;
+    --ring: 14 100% 56%;
 
     /* Sidebar Dark */
-    --sidebar-background: 222 47% 5%;
-    --sidebar-foreground: 210 40% 85%;
-    --sidebar-primary: 83 75% 50%;
-    --sidebar-primary-foreground: 222 47% 6%;
-    --sidebar-accent: 222 30% 12%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 30% 15%;
-    --sidebar-ring: 83 75% 50%;
+    --sidebar-background: 15 30% 4%;
+    --sidebar-foreground: 31 60% 88%;
+    --sidebar-primary: 14 100% 56%;
+    --sidebar-primary-foreground: 15 29% 5%;
+    --sidebar-accent: 17 27% 13%;
+    --sidebar-accent-foreground: 31 100% 95%;
+    --sidebar-border: 17 24% 16%;
+    --sidebar-ring: 14 100% 56%;
 
-    /* Vendus Gradients - Dark */
-    --gradient-primary: linear-gradient(135deg, hsl(83 90% 25%), hsl(83 75% 50%), hsl(83 90% 70%));
-    --gradient-card: linear-gradient(180deg, hsl(222 47% 10%), hsl(222 47% 8%));
-    --gradient-hero: linear-gradient(135deg, hsl(222 47% 8%), hsl(222 47% 4%));
-    --gradient-accent: linear-gradient(135deg, hsl(83 75% 50% / 0.18), hsl(83 90% 70% / 0.06));
+    /* Cecia Gradients - Dark ("Ignição") */
+    --gradient-primary: linear-gradient(135deg, #FFB21E 0%, #FF5420 52%, #F2275B 100%);
+    --gradient-card: linear-gradient(180deg, hsl(17 27% 13%), hsl(17 27% 9%));
+    --gradient-hero: linear-gradient(135deg, hsl(17 27% 11%), hsl(15 29% 5%));
+    --gradient-accent: linear-gradient(135deg, hsl(14 100% 56% / 0.20), hsl(39 100% 56% / 0.08));
 
     /* Shadows - Dark */
-    --shadow-sm: 0 1px 2px 0 hsl(222 47% 4% / 0.3);
-    --shadow-md: 0 4px 6px -1px hsl(222 47% 4% / 0.4), 0 2px 4px -2px hsl(222 47% 4% / 0.3);
-    --shadow-lg: 0 10px 15px -3px hsl(222 47% 4% / 0.5), 0 4px 6px -4px hsl(222 47% 4% / 0.4);
-    --shadow-glow: 0 0 20px hsl(83 75% 50% / 0.35);
+    --shadow-sm: 0 1px 2px 0 hsl(15 29% 2% / 0.4);
+    --shadow-md: 0 4px 6px -1px hsl(15 29% 2% / 0.5), 0 2px 4px -2px hsl(15 29% 2% / 0.35);
+    --shadow-lg: 0 10px 15px -3px hsl(15 29% 2% / 0.6), 0 4px 6px -4px hsl(15 29% 2% / 0.45);
+    --shadow-glow: 0 0 22px hsl(14 100% 56% / 0.35);
   }
 }
 
@@ -132,11 +139,15 @@
   }
 
   html {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
     /* Reserva o slot da scrollbar para evitar "salto" horizontal
        quando overlays Radix (Dialog/Sheet/Popover) travam o scroll. */
     scrollbar-gutter: stable;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Sora', 'Space Grotesk', system-ui, sans-serif;
   }
 
   body {
@@ -335,7 +346,7 @@
       box-shadow: var(--shadow-glow);
     }
     50% {
-      box-shadow: 0 0 30px hsl(83 75% 50% / 0.45);
+      box-shadow: 0 0 30px hsl(14 100% 56% / 0.45);
     }
   }
 

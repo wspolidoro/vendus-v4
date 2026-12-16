@@ -17,12 +17,12 @@ export function usePlatformName() {
   const fallback = data ?? readCachedBrandingSync();
 
   return {
-    platformName: fallback?.platform_name || 'Plataforma',
+    platformName: fallback?.platform_name || 'Cecia',
     poweredByText: fallback?.powered_by_text ?? 'Powered by',
-    loginHeadline: fallback?.login_headline || 'Transforme leads em \nrotina de vendas',
+    loginHeadline: fallback?.login_headline || 'Toda a sua empresa em\numa só central.',
     loginSubheadline:
       fallback?.login_subheadline ||
-      'Playbooks, cadências, objeções e IA em um só lugar. Venda mais com consistência e inteligência.',
+      'Atendimento, vendas, automação e IA integrados em um só lugar. Opere com consistência e inteligência.',
     loginStatsEnabled: fallback?.login_stats_enabled ?? true,
     footerText: fallback?.footer_text || '',
     loginBgImageUrl: (fallback as any)?.login_bg_image_url || null,

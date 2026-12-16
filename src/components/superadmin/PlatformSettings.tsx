@@ -18,7 +18,7 @@ import { GradientPicker } from './branding/GradientPicker';
 import { BrandingPreview } from './branding/BrandingPreview';
 import type { GradientStyle } from '@/lib/colors';
 
-const FONT_OPTIONS = ['Inter', 'Poppins', 'Roboto', 'Manrope', 'DM Sans', 'Plus Jakarta Sans'];
+const FONT_OPTIONS = ['Space Grotesk', 'Sora', 'Inter', 'Poppins', 'Roboto', 'Manrope', 'DM Sans', 'Plus Jakarta Sans'];
 
 export function PlatformSettings() {
   const { data: settings, isLoading } = usePlatformSettings();
@@ -37,14 +37,14 @@ export function PlatformSettings() {
     logo_dark_url: '',
     favicon_url: '',
     // colors
-    primary_color: '#84CC16',
-    accent_color: '#84CC16',
+    primary_color: '#FF5420',
+    accent_color: '#FFB21E',
     gradient_style: 'vendus' as GradientStyle,
     gradient_custom: null as { start: string; mid: string; end: string } | null,
     border_radius: 12,
     default_theme: 'dark',
     // typography
-    font_family: 'Inter',
+    font_family: 'Space Grotesk',
     font_url: '',
     base_font_size: 16,
     // login
@@ -79,13 +79,13 @@ export function PlatformSettings() {
         logo_url: s.logo_url || '',
         logo_dark_url: s.logo_dark_url || '',
         favicon_url: s.favicon_url || '',
-        primary_color: s.primary_color || '#84CC16',
-        accent_color: s.accent_color || s.primary_color || '#84CC16',
+        primary_color: s.primary_color || '#FF5420',
+        accent_color: s.accent_color || s.primary_color || '#FFB21E',
         gradient_style: s.gradient_style || 'vendus',
         gradient_custom: s.gradient_custom || null,
         border_radius: s.border_radius ?? 12,
         default_theme: s.default_theme || 'dark',
-        font_family: s.font_family || 'Inter',
+        font_family: s.font_family || 'Space Grotesk',
         font_url: s.font_url || '',
         base_font_size: s.base_font_size ?? 16,
         login_headline: s.login_headline || '',
@@ -312,14 +312,14 @@ export function PlatformSettings() {
                     value={formData.primary_color}
                     onChange={(v) => update({ primary_color: v })}
                     description="Cor principal — botões, links, ícones ativos"
-                    defaultValue="#84CC16"
+                    defaultValue="#FF5420"
                   />
                   <ColorPickerField
                     label="Cor de Destaque"
                     value={formData.accent_color}
                     onChange={(v) => update({ accent_color: v })}
                     description="Realces e badges (pode ser igual à primária)"
-                    defaultValue="#84CC16"
+                    defaultValue="#FFB21E"
                   />
                 </div>
 

@@ -466,8 +466,8 @@ export function SellerHome({ onNavigate, variant }: SellerHomeProps) {
   const MyDayTimeline = (
     <Card className="p-6 rounded-2xl border-border h-full flex flex-col">
       <div className="flex items-start gap-2 mb-5">
-        <div className="h-9 w-9 rounded-xl bg-emerald-100 flex items-center justify-center">
-          <Calendar className="h-4.5 w-4.5 text-emerald-600" />
+        <div className="h-9 w-9 rounded-xl bg-primary/15 flex items-center justify-center">
+          <Calendar className="h-4.5 w-4.5 text-primary" />
         </div>
         <div>
           <h3 className="font-semibold text-foreground">Meu Dia</h3>
@@ -512,7 +512,7 @@ export function SellerHome({ onNavigate, variant }: SellerHomeProps) {
 
       <Button
         onClick={() => onNavigate('bookings')}
-        className="mt-6 w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-11"
+        className="mt-6 w-full rounded-xl h-11 font-semibold"
       >
         Ver agenda completa <ArrowRight className="h-4 w-4 ml-1" />
       </Button>
@@ -567,7 +567,7 @@ export function SellerHome({ onNavigate, variant }: SellerHomeProps) {
                   onClick={() => openPriority(p, onNavigate)}
                   className="rounded-lg gap-1.5 h-8 text-xs"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                  <MessageCircle className="h-3.5 w-3.5 text-primary" />
                   Abrir conversa
                 </Button>
               </div>
@@ -578,7 +578,7 @@ export function SellerHome({ onNavigate, variant }: SellerHomeProps) {
 
       <button
         onClick={() => onNavigate('leads')}
-        className="mt-5 text-sm font-medium text-emerald-600 hover:underline flex items-center justify-center gap-1"
+        className="mt-5 text-sm font-medium text-primary hover:underline flex items-center justify-center gap-1"
       >
         Ver todos os leads <ArrowRight className="h-3.5 w-3.5" />
       </button>
